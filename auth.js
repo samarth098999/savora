@@ -40,6 +40,7 @@ function Account(){
     h('p',null,'Logged in as '+user.email, admin?h('span',{className:'chip on',style:{marginLeft:8}},'Admin'):null),
     h('p',{className:'dim'},user.email_confirmed_at?'Email verified':'Email not verified'),
     h('input',{type:'text',value:name,maxLength:40,placeholder:'Display name','aria-label':'Display name',onChange:e=>setName(e.target.value)}),
+    admin && button('Admin dashboard',()=>{location.hash='admin';},'btn'),
     button('Save name',()=>act(()=>sb.from('profiles').update({display_name:name.trim()}).eq('id',user.id),'Name saved.')),
     button('Log out',()=>act(()=>sb.auth.signOut(),'Logged out.'),'btn'), note);
   return h('form',{className:'pad',onSubmit:submit},
