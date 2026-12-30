@@ -75,6 +75,7 @@ function Player({d,ep,auto,watched}){
 function Profile({history,auto,setAuto,clearHistory,list}){
   return h('div',null, h('h2',null,'Profile'),
     h(Account),
+    h(Membership),
     h('p',{className:'pad dim'},`${list.length} saved in My List. My List and history are still stored on this device only.`),
     h('h2',null,'Settings'),
     h('label',{className:'ep'},'Autoplay next episode',h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)})),

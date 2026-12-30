@@ -109,6 +109,7 @@ function Admin(){
   return h('div',{className:'admin'}, h('h2',null,'Admin Dashboard'),
     h('div',{className:'stats pad'},stats.map(([l,n])=>h('div',{key:l},h('b',null,n),h('span',{className:'dim'},l)))),
     h('div',{className:'pad'},btn('Add new drama',()=>{setDrama({});setMsg('');},'btn')),
+    h(AdminBilling),
     h('h2',null,'Dramas'),
     data.dramas.length?data.dramas.map(d=>h('button',{key:d.id,className:'ep',onClick:()=>{setDrama(d);setMsg('');}},h('span',null,d.title),h('span',{className:'dim'},d.is_published?'Published':'Draft')))
       :h('p',{className:'pad dim'},'No dramas yet.'),
