@@ -3,10 +3,15 @@ const must = async q => { const {data,error} = await q; if(error) throw error; r
 const changed = async q => { const d = await must(q.select()); if(!d.length) throw new Error('Nothing changed. Are you still logged in as admin?'); return d[0]; };
 const posterUrl = path => sb.storage.from('posters').getPublicUrl(path).data.publicUrl;
 async function upload(bucket, folder, file, maxMB, types){
-  if(!types.includes(file.type)) throw new Error('Wrong file type. Use '+types.join(' or '));
+  const mime = file.type || '';
+  const ext = (file.name || '').split('.').pop().toLowerCase();
+  const videoExts = ['mp4','webm','mov','m4v'];
+  const valid = types.includes(mime) || (types.includes('video/*') && (mime.startsWith('video/') || videoExts.includes(ext)));
+  if(!valid) throw new Error('Unsupported file type. Please choose an MP4, WebM or MOV video.');
   if(file.size > maxMB*1048576) throw new Error(`File is over ${maxMB} MB.`);
-  const path = `${folder}/${Date.now()}.${file.type.split('/')[1]}`;
-  await must(sb.storage.from(bucket).upload(path,file,{contentType:file.type}));
+  const safeExt = ext || (mime.split('/')[1] || 'mp4');
+  const path = `${folder}/${Date.now()}.${safeExt}`;
+  await must(sb.storage.from(bucket).upload(path,file,{contentType:mime || 'video/mp4'}));
   return path;
 }
 const removeFiles = async (bucket,paths) => { if(paths.length) await must(sb.storage.from(bucket).remove(paths)); };
@@ -99,7 +104,7 @@ function Admin(){
           h('span',null,btn('Edit',()=>setEp(x)),btn('Delete',()=>deleteEp(x))))),
         ep ? h('form',{className:'pad',key:ep.id||'new',onSubmit:saveEp},
           field(ep,setEp,'number','Episode number','number'), field(ep,setEp,'title','Episode title'), field(ep,setEp,'description','Description','area'),
-          picker(ep,setEp,'Video (MP4 or WebM, up to 50 MB)','video/mp4,video/webm'),
+          picker(ep,setEp,'Video (MP4, WebM or MOV, up to 50 MB)','video/*,.mp4,.webm,.mov,.m4v'),
           check(ep,setEp,'is_premium','Premium'), check(ep,setEp,'is_published','Published'),
           btn('Save episode',null,'btn'), btn('Cancel',()=>setEp(null)))
         : h('div',{className:'pad'},btn('Add episode',()=>setEp({number:Math.max(0,...eps.map(x=>x.number))+1}),'btn'))),
