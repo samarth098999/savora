@@ -10,8 +10,9 @@ async function upload(bucket, folder, file, maxMB, types){
   if(!valid) throw new Error('Unsupported file type. Please choose an MP4, WebM or MOV video.');
   if(file.size > maxMB*1048576) throw new Error(`File is over ${maxMB} MB.`);
   const safeExt = ext || (mime.split('/')[1] || 'mp4');
+  const inferredMime = ({mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/x-m4v'})[safeExt] || mime || 'video/mp4';
   const path = `${folder}/${Date.now()}.${safeExt}`;
-  await must(sb.storage.from(bucket).upload(path,file,{contentType:mime || 'video/mp4'}));
+  await must(sb.storage.from(bucket).upload(path,file,{contentType:mime || inferredMime}));
   return path;
 }
 const removeFiles = async (bucket,paths) => { if(paths.length) await must(sb.storage.from(bucket).remove(paths)); };
@@ -43,7 +44,11 @@ function Admin(){
   const field=(obj,set,key,label,type='text')=>h('label',{className:'field'},label,
     h(type==='area'?'textarea':'input',{type:type==='area'?undefined:type,value:obj[key]??'',onChange:e=>set({...obj,[key]:e.target.value})}));
   const check=(obj,set,key,label)=>h('label',{className:'ep'},label,h('input',{type:'checkbox',checked:!!obj[key],onChange:e=>set({...obj,[key]:e.target.checked})}));
-  const picker=(obj,set,label,accept)=>h('label',{className:'field'},label,h('input',{type:'file',accept,onChange:e=>set({...obj,file:e.target.files[0]})}));
+  const picker=(obj,set,label,accept)=>h('div',{className:'field file-picker'},h('span',null,label),
+    h('label',{className:'file-pick-area'},
+      h('span',{className:'file-pick-button'},'Choose file'),
+      h('span',{className:'file-pick-name'},obj.file?.name || 'No file selected'),
+      h('input',{type:'file',accept, 'aria-label':label,onChange:e=>{const file=e.target.files?.[0];if(file)set({...obj,file});}})));
   const btn=(label,onClick,cls='btn ghost')=>h('button',{type:onClick?'button':'submit',className:cls,disabled:busy,onClick},label);
   const status=h('p',{className:'toast',role:'status'},msg);
 
@@ -75,7 +80,7 @@ function Admin(){
     const saved=await changed(ep.id?sb.from('episodes').update({...row,is_published:row.is_published&&!!old}).eq('id',ep.id):sb.from('episodes').insert({...row,is_published:false}));
     setEp({...ep,id:saved.id});
     if(ep.file){
-      const path=await upload('videos',`${drama.id}/${saved.id}`,ep.file,50,['video/mp4','video/webm']);
+      const path=await upload('videos',`${drama.id}/${saved.id}`,ep.file,50,['video/*']);
       await changed(sb.from('episode_videos').upsert({episode_id:saved.id,provider:'supabase',video_ref:path}));
       if(old) await removeFiles('videos',[old]);
     }
