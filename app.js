@@ -133,6 +133,7 @@ function App(){
   else if (drama) screen = h(Details,{d:drama,list,toggle});
   else if (page==='list') screen = h(MyList,{list});
   else if (page==='search') screen = h(Search);
+  else if (page==='admin') screen = h(Admin);
   else if (page==='profile') screen = h(Profile,{history,auto,setAuto,clearHistory,list});
   return h('div',{className:'app'},
     splash && h('div',{className:'splash'}, h('div',{className:'brand'},'SAVORA'), h('p',null,'Every Second Tells a Story.')),
