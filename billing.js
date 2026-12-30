@@ -16,7 +16,7 @@ function Membership(){
     }catch(e){setMsg(e.message||'Could not load membership details.');}
     finally{setLoading(false);}
   };
-  useEffect(()=>{load();const {data}=sb.auth.onAuthStateChange(()=>load());return()=>data.subscription.unsubscribe();},[]);
+  useEffect(()=>{load();const {data}=sb.auth.onAuthStateChange(()=>setTimeout(load,0));return()=>data.subscription.unsubscribe();},[]);
   const checkout=async plan=>{
     if(!user){setMsg('Please log in before choosing a plan.');return;}
     if(!window.Razorpay){setMsg('Secure checkout could not load. Please check your connection and retry.');return;}
