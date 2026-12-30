@@ -181,14 +181,13 @@ function App() {
         setHasPremium(!!sub.data?.length);
         if(fav.error||watch.error){
           setSyncError((fav.error||watch.error).message);
-          setList(readLocal(localKey('list',user.id),readLocal('savora-list',[])).map(String));
-          setHistory(readLocal(localKey('history',user.id),readLocal('savora-history',[])));
+          setList(readLocal(localKey('list',user.id),[]).map(String));
+          setHistory(readLocal(localKey('history',user.id),[]));
         }else{
           setSyncError('');
           const cloudList=(fav.data||[]).map(x=>String(x.drama_id));
           const accountList=readLocal(localKey('list',user.id),[]).map(String);
-          const guestList=readLocal('savora-list',[]).map(String);
-          const mergedList=[...new Set([...cloudList,...accountList,...guestList])];
+          const mergedList=[...new Set([...cloudList,...accountList])];
           const cloudListSet=new Set(cloudList);
           const missingFavourites=mergedList.filter(id=>!cloudListSet.has(id)).map(id=>({user_id:user.id,drama_id:Number(id)}));
           if(missingFavourites.length){
@@ -202,14 +201,13 @@ function App() {
             return episode?{dramaId:episode.drama_id,episodeId:episode.id}:null;
           }).filter(Boolean);
           const accountHistory=readLocal(localKey('history',user.id),[]);
-          const guestHistory=readLocal('savora-history',[]);
           const historyMap=new Map();
-          [...remoteHistory,...accountHistory,...guestHistory].forEach(item=>{
+          [...remoteHistory,...accountHistory].forEach(item=>{
             if(item?.episodeId!=null&&!historyMap.has(String(item.episodeId)))historyMap.set(String(item.episodeId),item);
           });
           const mergedHistory=[...historyMap.values()].slice(0,50);
           const remoteIds=new Set(remoteHistory.map(item=>String(item.episodeId)));
-          const pendingHistory=[...accountHistory,...guestHistory].filter((item,index,all)=>
+          const pendingHistory=accountHistory.filter((item,index,all)=>
             item?.episodeId!=null&&!remoteIds.has(String(item.episodeId))&&
             all.findIndex(other=>String(other?.episodeId)===String(item.episodeId))===index&&
             byId(ep.data||[],item.episodeId)
