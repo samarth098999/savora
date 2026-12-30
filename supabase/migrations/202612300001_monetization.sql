@@ -65,3 +65,42 @@ using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
 drop policy if exists "Admins can read all subscriptions" on public.subscriptions;
 create policy "Admins can read all subscriptions" on public.subscriptions for select to authenticated
 using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
+-- Atomic, idempotent payment finalization. Only service_role may execute this function.
+create or replace function public.finalize_subscription_payment(
+  p_order_id uuid,
+  p_gateway_payment_id text,
+  p_paid_at timestamptz,
+  p_user_id uuid
+) returns timestamptz
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order public.payment_orders%rowtype;
+  v_days integer;
+  v_start timestamptz;
+  v_end timestamptz;
+begin
+  select * into v_order from public.payment_orders where id=p_order_id and user_id=p_user_id for update;
+  if not found then raise exception 'Payment order not found'; end if;
+  if v_order.status='paid' then
+    select ends_at into v_end from public.subscriptions where payment_order_id=p_order_id;
+    if v_end is null then raise exception 'Paid order has no subscription record'; end if;
+    return v_end;
+  end if;
+  if v_order.status <> 'created' then raise exception 'Payment order is not payable'; end if;
+  select duration_days into v_days from public.subscription_plans where id=v_order.plan_id and active=true;
+  if v_days is null then raise exception 'Subscription plan unavailable'; end if;
+  select greatest(now(), coalesce(max(ends_at),now())) into v_start
+    from public.subscriptions where user_id=p_user_id and status='active' and ends_at>now();
+  v_end := v_start + make_interval(days => v_days);
+  update public.payment_orders set status='paid',gateway_payment_id=p_gateway_payment_id,paid_at=p_paid_at where id=p_order_id;
+  insert into public.subscriptions(user_id,plan_id,payment_order_id,status,starts_at,ends_at)
+    values(p_user_id,v_order.plan_id,p_order_id,'active',v_start,v_end);
+  return v_end;
+end;
+$$;
+revoke all on function public.finalize_subscription_payment(uuid,text,timestamptz,uuid) from public, anon, authenticated;
+grant execute on function public.finalize_subscription_payment(uuid,text,timestamptz,uuid) to service_role;
