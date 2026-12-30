@@ -138,6 +138,6 @@ end;
 $$;
 
 revoke all on function public.savora_activate_subscription(text,text,text,text,integer,text) from public, anon, authenticated;
-grant execute on function public.savora_activate_subscription(text,text,text,text) to service_role;
+grant execute on function public.savora_activate_subscription(text,text,text,text,integer,text) to service_role;
 
 -- Do not expose payment webhook events to client roles.
