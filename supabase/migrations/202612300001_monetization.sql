@@ -56,3 +56,12 @@ drop policy if exists "Users can read their own subscriptions" on public.subscri
 create policy "Users can read their own subscriptions" on public.subscriptions for select to authenticated using (auth.uid() = user_id);
 
 -- No client insert/update/delete policies: only trusted Edge Functions using service-role access may write payments.
+
+-- Admins may read billing records; all writes remain server-only.
+drop policy if exists "Admins can read all payment orders" on public.payment_orders;
+create policy "Admins can read all payment orders" on public.payment_orders for select to authenticated
+using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
+drop policy if exists "Admins can read all subscriptions" on public.subscriptions;
+create policy "Admins can read all subscriptions" on public.subscriptions for select to authenticated
+using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
