@@ -42,3 +42,17 @@ button:disabled{opacity:.35}
 .splash .brand{font-size:64px;animation:in 1s ease}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #333;background:var(--card);color:#fff;font:inherit}
+
+.field{display:block;margin:10px 0;color:var(--dim);font-size:13px}
+.field input,.field textarea,.field select{display:block;width:100%;margin-top:6px;padding:12px;border-radius:8px;border:1px solid #333;background:var(--card);color:#fff;font:inherit}
+.field textarea{min-height:88px;resize:vertical}
+.plan-grid{display:grid;gap:12px;margin:12px 0}
+.plan-card{background:var(--card);border:1px solid #303036;border-radius:12px;padding:14px}
+.plan-card h3,.admin-billing h3{margin:0 0 8px}
+.plan-price{font-size:25px;font-weight:800;margin:8px 0}
+.membership-active{background:#17251d;border:1px solid #31563b;border-radius:8px;padding:12px;margin:12px 0}
+.small{font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats>div{background:var(--card);border-radius:8px;padding:10px;min-width:0}
+.stats b,.stats span{display:block}
+.admin-billing{border-top:1px solid #303036;margin-top:24px;padding-top:8px}
