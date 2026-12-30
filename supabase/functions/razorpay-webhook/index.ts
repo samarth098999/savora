@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     const event = JSON.parse(raw);
     if (event.event !== "payment.captured") return new Response("Event ignored", { status: 200 });
     const payment = event.payload?.payment?.entity;
-    if (!payment?.order_id || !payment?.id || payment.status !== "captured") {
+    if (!payment?.order_id || !payment?.id || payment.status !== "captured" || !Number.isSafeInteger(payment.amount) || typeof payment.currency !== "string") {
       return new Response("Invalid payment payload", { status: 400 });
     }
     const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
@@ -41,6 +41,8 @@ Deno.serve(async (req) => {
       p_payment_id: payment.id,
       p_event_id: eventId,
       p_event_type: event.event,
+      p_amount: payment.amount,
+      p_currency: payment.currency,
     });
     if (error) {
       console.error("Subscription activation failed", error.message);

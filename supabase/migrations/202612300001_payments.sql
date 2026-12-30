@@ -73,7 +73,9 @@ create or replace function public.savora_activate_subscription(
   p_order_id text,
   p_payment_id text,
   p_event_id text,
-  p_event_type text
+  p_event_type text,
+  p_amount integer,
+  p_currency text
 ) returns jsonb
 language plpgsql
 security definer
@@ -100,6 +102,10 @@ begin
     where razorpay_order_id = p_order_id for update;
   if not found then
     raise exception 'Payment order not found';
+  end if;
+
+  if v_payment.amount_paise <> p_amount or v_payment.currency <> p_currency then
+    raise exception 'Captured payment amount or currency does not match the order';
   end if;
 
   select * into v_plan from public.subscription_plans
@@ -131,7 +137,7 @@ begin
 end;
 $$;
 
-revoke all on function public.savora_activate_subscription(text,text,text,text) from public, anon, authenticated;
+revoke all on function public.savora_activate_subscription(text,text,text,text,integer,text) from public, anon, authenticated;
 grant execute on function public.savora_activate_subscription(text,text,text,text) to service_role;
 
 -- Do not expose payment webhook events to client roles.
