@@ -21,12 +21,10 @@ Deno.serve(async (req) => {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json();
     if (![razorpay_order_id, razorpay_payment_id, razorpay_signature].every(v => typeof v === "string" && v.length > 0)) return reply({ error: "Payment details are incomplete." }, 400);
     const expected = await hmac(secret, razorpay_order_id + "|" + razorpay_payment_id);
-    if (expected.length !== razorpay_signature.length || !crypto.subtle.timingSafeEqual) {
-      // Deno Web Crypto does not expose timingSafeEqual; use constant-time byte comparison below.
-      const a = new TextEncoder().encode(expected), b = new TextEncoder().encode(razorpay_signature);
-      let diff = a.length ^ b.length; for (let i=0;i<Math.min(a.length,b.length);i++) diff |= a[i]^b[i];
-      if (diff !== 0) return reply({ error: "Payment signature is invalid." }, 400);
-    }
+    // Constant-time comparison avoids leaking signature-match information.
+    const a = new TextEncoder().encode(expected), b = new TextEncoder().encode(razorpay_signature);
+    let diff = a.length ^ b.length; for (let i=0;i<Math.min(a.length,b.length);i++) diff |= a[i]^b[i];
+    if (diff !== 0) return reply({ error: "Payment signature is invalid." }, 400);
     const admin = createClient(url, service);
     const { data: order, error: orderError } = await admin.from("payment_orders").select("*,subscription_plans(*)").eq("gateway_order_id", razorpay_order_id).eq("user_id", user.id).single();
     if (orderError || !order) return reply({ error: "Payment order not found." }, 404);
