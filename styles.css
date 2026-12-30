@@ -56,3 +56,9 @@ input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #333
 .stats>div{background:var(--card);border-radius:8px;padding:10px;min-width:0}
 .stats b,.stats span{display:block}
 .admin-billing{border-top:1px solid #303036;margin-top:24px;padding-top:8px}
+
+.file-picker{margin:14px 0}
+.file-pick-area{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;margin-top:7px;padding:7px 10px;border:1px solid #444;border-radius:8px;background:var(--card);color:var(--text);overflow:hidden}
+.file-pick-button{display:inline-block;flex:none;padding:8px 13px;border-radius:6px;background:var(--red);color:#fff;font-size:14px;font-weight:700}
+.file-pick-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim);font-size:13px}
+.file-pick-area input[type=file]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
