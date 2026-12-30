@@ -24,7 +24,7 @@ create table if not exists public.payments (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.subscriptions (
+create table if not exists public.savora_subscriptions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   plan_id bigint not null references public.subscription_plans(id),
@@ -36,8 +36,8 @@ create table if not exists public.subscriptions (
   updated_at timestamptz not null default now(),
   unique(payment_id)
 );
-create index if not exists subscriptions_user_status_end_idx
-  on public.subscriptions(user_id, status, current_period_end desc);
+create index if not exists savora_subscriptions_user_status_end_idx
+  on public.savora_subscriptions(user_id, status, current_period_end desc);
 create index if not exists payments_user_created_idx
   on public.payments(user_id, created_at desc);
 
@@ -49,7 +49,7 @@ create table if not exists public.payment_webhook_events (
 
 alter table public.subscription_plans enable row level security;
 alter table public.payments enable row level security;
-alter table public.subscriptions enable row level security;
+alter table public.savora_subscriptions enable row level security;
 alter table public.payment_webhook_events enable row level security;
 
 drop policy if exists "Active plans are public" on public.subscription_plans;
@@ -67,11 +67,11 @@ create policy "Users read own payments" on public.payments
 drop policy if exists "Admins read payments" on public.payments;
 create policy "Admins read payments" on public.payments
   for select to authenticated using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
-drop policy if exists "Users read own subscriptions" on public.subscriptions;
-create policy "Users read own subscriptions" on public.subscriptions
+drop policy if exists "Users read own SAVORA subscriptions" on public.savora_subscriptions;
+create policy "Users read own SAVORA subscriptions" on public.savora_subscriptions
   for select to authenticated using (user_id = auth.uid());
-drop policy if exists "Admins read subscriptions" on public.subscriptions;
-create policy "Admins read subscriptions" on public.subscriptions
+drop policy if exists "Admins read SAVORA subscriptions" on public.savora_subscriptions;
+create policy "Admins read SAVORA subscriptions" on public.savora_subscriptions
   for select to authenticated using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
 
 -- Only the verified Razorpay webhook (using the service role) can grant paid access.
@@ -139,12 +139,12 @@ begin
   v_start := now();
   select greatest(now(), coalesce(max(s.current_period_end), now()))
     into v_start
-    from public.subscriptions s
+    from public.savora_subscriptions s
     where s.user_id = v_payment.user_id
       and s.status = 'active'
       and s.current_period_end > now();
 
-  insert into public.subscriptions(
+  insert into public.savora_subscriptions(
     user_id, plan_id, payment_id, status, current_period_start, current_period_end
   ) values (
     v_payment.user_id, v_payment.plan_id, v_payment.id, 'active',
