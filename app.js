@@ -62,7 +62,7 @@ function Details({drama,episodes,list,toggle,hasPremium}) {
     !eps.length?ui('p',{className:'pad dim'},'Episodes will appear here when published.'):null
   );
 }
-function Player({drama,episode,episodes,hasPremium,onWatched}) {
+function Player({drama,episode,episodes,hasPremium,onWatched,auto}) {
   const [src,setSrc]=useState('');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(true);
@@ -86,7 +86,7 @@ function Player({drama,episode,episodes,hasPremium,onWatched}) {
     return ()=>{live=false;};
   },[episode.id,hasPremium]);
   return ui('div',{className:'player'},
-    src?ui('video',{src,controls:true,playsInline:true,autoPlay:true,onPlay:()=>onWatched(drama.id,episode.id),onEnded:()=>{if(next)location.hash='play-'+drama.id+'-'+next.id;}}):null,
+    src?ui('video',{src,controls:true,playsInline:true,autoPlay:true,onPlay:()=>onWatched(drama.id,episode.id),onEnded:()=>{if(auto&&next)location.hash='play-'+drama.id+'-'+next.id;}}):null,
     ui('div',{className:'top'},ui('button',{className:'chip',onClick:()=>location.hash='drama-'+drama.id},'Back'),ui('b',null,drama.title)),
     ui('div',{className:'controls'},
       ui('p',null,'Episode '+episode.number+(episode.title?' · '+episode.title:'')),
@@ -175,7 +175,7 @@ function App() {
   const playEpisode=match?byId(episodes,match[2]):null;
   let screen=ui(Home,{dramas,categories,history});
   if(pageDrama)screen=ui(Details,{drama:pageDrama,episodes,list,toggle,hasPremium});
-  else if(playDrama&&playEpisode&&String(playEpisode.drama_id)===String(playDrama.id))screen=ui(Player,{drama:playDrama,episode:playEpisode,episodes:episodes.filter(e=>String(e.drama_id)===String(playDrama.id)),hasPremium,onWatched:watched});
+  else if(playDrama&&playEpisode&&String(playEpisode.drama_id)===String(playDrama.id))screen=ui(Player,{drama:playDrama,episode:playEpisode,episodes:episodes.filter(e=>String(e.drama_id)===String(playDrama.id)),hasPremium,onWatched:watched,auto});
   else if(page==='search')screen=ui(Search,{dramas});
   else if(page==='list')screen=ui(MyList,{dramas,list});
   else if(page==='profile')screen=ui(Profile,{history,dramas,episodes,auto,setAuto,clearHistory,list});
