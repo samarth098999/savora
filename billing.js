@@ -10,7 +10,7 @@ function Membership(){
       const {data:p,error:pe}=await sb.from('subscription_plans').select('id,name,description,amount_paise,currency,duration_days').eq('is_active',true).order('amount_paise');
       if(pe) throw pe; setPlans(p||[]);
       if(u){
-        const {data:s,error:se}=await sb.from('subscriptions').select('id,current_period_end,subscription_plans(name)').eq('user_id',u.id).eq('status','active').gt('current_period_end',new Date().toISOString()).order('current_period_end',{ascending:false}).limit(1).maybeSingle();
+        const {data:s,error:se}=await sb.from('savora_subscriptions').select('id,current_period_end,subscription_plans(name)').eq('user_id',u.id).eq('status','active').gt('current_period_end',new Date().toISOString()).order('current_period_end',{ascending:false}).limit(1).maybeSingle();
         if(se) throw se; setSubscription(s||null);
       }else setSubscription(null);
     }catch(e){setMsg(e.message||'Could not load membership details.');}
