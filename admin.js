@@ -34,6 +34,7 @@ function Admin(){
     try { await fn(); await load(); setMsg(done); } catch(e){ setMsg(e.message); await load().catch(()=>{}); } setBusy(false); };
   if(ok===null) return h('p',{className:'pad'},'Checking access…');
   if(!ok) return h('div',{className:'pad'},h('p',null,'Admins only. Log in with an admin account.'),h('p',null,msg));
+  if(location.hash==='#admin-billing') return h(AdminBilling);
 
   const field=(obj,set,key,label,type='text')=>h('label',{className:'field'},label,
     h(type==='area'?'textarea':'input',{type:type==='area'?undefined:type,value:obj[key]??'',onChange:e=>set({...obj,[key]:e.target.value})}));
@@ -108,7 +109,7 @@ function Admin(){
   const stats=[['Dramas',data.dramas.length],['Published',data.dramas.filter(d=>d.is_published).length],['Episodes',data.eps.length],['Premium',data.eps.filter(e=>e.is_premium).length],['Categories',data.cats.length]];
   return h('div',{className:'admin'}, h('h2',null,'Admin Dashboard'),
     h('div',{className:'stats pad'},stats.map(([l,n])=>h('div',{key:l},h('b',null,n),h('span',{className:'dim'},l)))),
-    h('div',{className:'pad'},btn('Add new drama',()=>{setDrama({});setMsg('');},'btn')),
+    h('div',{className:'pad'},btn('Add new drama',()=>{setDrama({});setMsg('');},'btn'),btn('Payments & Revenue',()=>{location.hash='admin-billing';},'btn ghost')),
     h('h2',null,'Dramas'),
     data.dramas.length?data.dramas.map(d=>h('button',{key:d.id,className:'ep',onClick:()=>{setDrama(d);setMsg('');}},h('span',null,d.title),h('span',{className:'dim'},d.is_published?'Published':'Draft')))
       :h('p',{className:'pad dim'},'No dramas yet.'),
