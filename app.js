@@ -76,6 +76,7 @@ function Profile({history,auto,setAuto,clearHistory,list}){
   return h('div',null, h('h2',null,'Profile'),
     h(Account),
     h('p',{className:'pad dim'},`${list.length} saved in My List. My List and history are still stored on this device only.`),
+    h('button',{className:'btn',onClick:()=>location.hash='subscribe'},'SAVORA Premium · Subscription'),
     h('h2',null,'Settings'),
     h('label',{className:'ep'},'Autoplay next episode',h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)})),
     h('h2',null,'Viewing history'),
@@ -134,6 +135,7 @@ function App(){
   else if (page==='list') screen = h(MyList,{list});
   else if (page==='search') screen = h(Search);
   else if (page==='admin') screen = h(Admin);
+  else if (page==='subscribe') screen = h(SubscriptionScreen);
   else if (page==='profile') screen = h(Profile,{history,auto,setAuto,clearHistory,list});
   return h('div',{className:'app'},
     splash && h('div',{className:'splash'}, h('div',{className:'brand'},'SAVORA'), h('p',null,'Every Second Tells a Story.')),
