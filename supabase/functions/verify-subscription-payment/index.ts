@@ -41,14 +41,14 @@ Deno.serve(async (req) => {
       });
       if (!capture.ok) return reply({ error: "Payment is authorised but capture is pending. Contact support if access does not activate." }, 409);
     }
-    const { data: existing } = await admin.from("subscriptions").select("ends_at").eq("user_id", user.id).eq("status","active").gt("ends_at",new Date().toISOString()).order("ends_at",{ascending:false}).limit(1).maybeSingle();
-    const start = existing?.ends_at && new Date(existing.ends_at) > new Date() ? new Date(existing.ends_at) : new Date();
-    const end = new Date(start.getTime() + order.subscription_plans.duration_days * 86400000);
-    const { error: paidError } = await admin.from("payment_orders").update({ status:"paid", gateway_payment_id:razorpay_payment_id, paid_at:new Date().toISOString() }).eq("id",order.id).eq("status","created");
-    if (paidError) throw paidError;
-    const { error: subError } = await admin.from("subscriptions").insert({ user_id:user.id, plan_id:order.plan_id, payment_order_id:order.id, status:"active", starts_at:start.toISOString(), ends_at:end.toISOString() });
-    if (subError) throw subError;
-    return reply({ success:true, endsAt:end.toISOString() });
+    const { data: endsAt, error: finalizeError } = await admin.rpc("finalize_subscription_payment", {
+      p_order_id: order.id,
+      p_gateway_payment_id: razorpay_payment_id,
+      p_paid_at: new Date().toISOString(),
+      p_user_id: user.id
+    });
+    if (finalizeError) throw finalizeError;
+    return reply({ success:true, endsAt });
   } catch (e) {
     console.error(e);
     return reply({ error:"Payment verification failed. If money was deducted, contact SAVORA support with your payment ID." },500);
