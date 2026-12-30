@@ -12,10 +12,10 @@ GitHub Pages is the static frontend. Supabase Auth identifies users; Supabase Po
 
 ## Setup order
 1. In the Supabase project connected to SAVORA, open SQL Editor and run `supabase/migrations/202612300001_monetization.sql`.
-2. Deploy the Edge Functions `create-subscription-order` and `verify-subscription-payment` from the matching folders.
-3. Set function secrets in Supabase: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Use Razorpay test keys first. Keep secrets out of GitHub.
-4. In Razorpay, configure the webhook only after deploying a webhook handler. For the initial integration, the browser return is verified server-side by the verification function; never trust a client-side success callback alone.
-5. Add the Razorpay Checkout script to the site and call the two Edge Functions from the signed-in checkout flow. Activate Premium only after the verification function returns success.
+2. Deploy the Edge Functions `create-subscription-order`, `verify-subscription-payment`, and `razorpay-webhook` from the matching folders. For example, with the Supabase CLI linked to this project: `supabase functions deploy create-subscription-order`, `supabase functions deploy verify-subscription-payment`, and `supabase functions deploy razorpay-webhook`.
+3. Set function secrets in Supabase: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. Use Razorpay test keys first. Keep secrets out of GitHub.
+4. In Razorpay test mode, configure a webhook URL pointing to the deployed `razorpay-webhook` Edge Function and subscribe to `payment.captured`. Use the same webhook secret in Supabase function secrets. Browser return and webhook both call the same idempotent database finalizer.
+5. The subscription page and checkout UI are included in `billing.js`; it is linked from Profile. The admin dashboard has a Payments & Revenue view. The checkout invokes the two payment functions and activates Premium only after server verification.
 6. Add server-side premium checks to episode playback / media delivery. Hiding a button in JavaScript is not access control; private video objects or signed URLs must be issued only after checking an active subscription.
 7. Before live payments: complete the payment provider's KYC/business requirements, configure refund/support details, privacy/terms pages, cancellation process and applicable Indian tax/compliance requirements. An adult/guardian should handle provider onboarding and financial accounts if the account holder is under 18.
 
