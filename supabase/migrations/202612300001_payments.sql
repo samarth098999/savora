@@ -64,9 +64,15 @@ create policy "Admins manage plans" on public.subscription_plans
 drop policy if exists "Users read own payments" on public.payments;
 create policy "Users read own payments" on public.payments
   for select to authenticated using (user_id = auth.uid());
+drop policy if exists "Admins read payments" on public.payments;
+create policy "Admins read payments" on public.payments
+  for select to authenticated using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
 drop policy if exists "Users read own subscriptions" on public.subscriptions;
 create policy "Users read own subscriptions" on public.subscriptions
   for select to authenticated using (user_id = auth.uid());
+drop policy if exists "Admins read subscriptions" on public.subscriptions;
+create policy "Admins read subscriptions" on public.subscriptions
+  for select to authenticated using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
 
 -- Only the verified Razorpay webhook (using the service role) can grant paid access.
 create or replace function public.savora_activate_subscription(

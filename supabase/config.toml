@@ -1,5 +1,5 @@
-# Supabase Edge Function gateway settings.
-# Razorpay calls the webhook directly, without a Supabase user JWT.
+project_id = "dhqyjuhwvjxlrujbdlvu"
+
 [functions.create-razorpay-order]
 verify_jwt = true
 

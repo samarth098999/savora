@@ -24,7 +24,7 @@ Set Edge Function secrets (never put these in browser code or Git):
 Configure the Razorpay webhook URL as `https://YOUR_PROJECT_REF.supabase.co/functions/v1/razorpay-webhook` and subscribe to `payment.captured`. Use Razorpay test mode first.
 
 ## 3. Frontend integration\nThe customer profile screen now lists active plans and launches Razorpay Checkout. The admin dashboard can create/activate plans and view recent payment records. These screens require the migration, deployed Edge Functions, and configured secrets.\n\n## 4. Checkout integration
-The signed-in client invokes `create-razorpay-order` with `{ "plan_id": <active plan id> }`, then opens Razorpay Checkout with the returned `key_id`, `order_id`, `amount`, and `currency`. Treat the browser success callback as display-only: paid access is granted only after the signed webhook is verified and processed server-side.
+Supabase Edge Function gateway settings are committed in `supabase/config.toml`: checkout requires a user JWT and the Razorpay webhook bypasses Supabase JWT verification because it authenticates with Razorpay's HMAC signature.\n\nThe signed-in client invokes `create-razorpay-order` with `{ "plan_id": <active plan id> }`, then opens Razorpay Checkout with the returned `key_id`, `order_id`, `amount`, and `currency`. Treat the browser success callback as display-only: paid access is granted only after the signed webhook is verified and processed server-side.
 
 ## 5. Launch checks
 - Add at least one reviewed plan and show its price, currency, duration, renewal/expiry terms, and refund/cancellation policy before payment.
