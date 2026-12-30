@@ -19,7 +19,7 @@ Set Edge Function secrets (never put these in browser code or Git):
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- optionally `APP_ORIGIN` to the exact production origin
+- `APP_ORIGIN` set to the exact production origin (required for checkout CORS)
 
 Configure the Razorpay webhook URL as `https://YOUR_PROJECT_REF.supabase.co/functions/v1/razorpay-webhook` and subscribe to `payment.captured`. Use Razorpay test mode first.
 
