@@ -114,6 +114,18 @@ begin
     raise exception 'Captured payment amount or currency does not match the order';
   end if;
 
+  -- A second legitimate delivery for an already-captured payment must not
+  -- create another entitlement, even if the provider assigns a new event id.
+  if v_payment.status = 'captured' then
+    if v_payment.razorpay_payment_id = p_payment_id then
+      return jsonb_build_object('ok', true, 'duplicate', true);
+    end if;
+    raise exception 'This order was already captured with a different payment id';
+  end if;
+  if v_payment.status in ('failed', 'refunded') then
+    raise exception 'This order is not eligible for subscription activation';
+  end if;
+
   select * into v_plan from public.subscription_plans
     where id = v_payment.plan_id;
   if not found then

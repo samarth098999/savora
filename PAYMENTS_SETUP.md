@@ -5,7 +5,7 @@ This repository change adds a secure Razorpay + Supabase payment foundation. It 
 ## 1. Database
 Run `supabase/migrations/202612300001_payments.sql` in the Supabase SQL Editor. It creates subscription plans, payment records, subscription entitlements, webhook idempotency records, row-level security, and a service-role-only activation function.
 
-No plan prices are seeded because SAVORA's prices have not been approved. Add plans in Supabase after deciding the price and duration. Keep plans inactive until checkout is ready.
+No plan prices are seeded because SAVORA's prices have not been approved. Add plans in Supabase after deciding the price and duration. Keep plans inactive until checkout is ready. The current checkout is a prepaid fixed-duration purchase; it does not implement automatic recurring billing.
 
 ## 2. Edge Functions
 Deploy:
@@ -27,7 +27,7 @@ Configure the Razorpay webhook URL as `https://YOUR_PROJECT_REF.supabase.co/func
 Supabase Edge Function gateway settings are committed in `supabase/config.toml`: checkout requires a user JWT and the Razorpay webhook bypasses Supabase JWT verification because it authenticates with Razorpay's HMAC signature.\n\nThe signed-in client invokes `create-razorpay-order` with `{ "plan_id": <active plan id> }`, then opens Razorpay Checkout with the returned `key_id`, `order_id`, `amount`, and `currency`. Treat the browser success callback as display-only: paid access is granted only after the signed webhook is verified and processed server-side.
 
 ## 5. Launch checks
-- Add at least one reviewed plan and show its price, currency, duration, renewal/expiry terms, and refund/cancellation policy before payment.
+- Add at least one reviewed plan and show its price, currency, fixed duration, expiry terms, and owner-approved refund/cancellation policy before payment. The current implementation does not auto-renew.
 - Complete Razorpay merchant KYC and bank settlement setup with an eligible adult/business owner where required.
 - Configure allowed production origins and Supabase Auth redirect URLs.
 - Test success, failed, abandoned, duplicate webhook, wrong signature, and expired-session cases in test mode.
