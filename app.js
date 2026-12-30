@@ -3,6 +3,7 @@ const {useState,useEffect} = React;
 const ui = React.createElement;
 const readLocal=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)) ?? fallback;}catch{return fallback;}};
 const writeLocal=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
+const localKey=(kind,userId)=>userId?`savora-${kind}-${userId}`:`savora-${kind}`;
 const posterFor=path=>path?sb.storage.from('posters').getPublicUrl(path).data.publicUrl:'';
 const msgError=e=>e?.message || 'Something went wrong. Please try again.';
 const byId=(items,id)=>items.find(x=>String(x.id)===String(id));
@@ -102,9 +103,10 @@ function MyList({dramas,list}) {
   return ui('div',null,ui('h2',null,'My List'),
     saved.length?ui('div',{className:'grid'},saved.map(d=>ui(Poster,{key:d.id,drama:d}))):ui('p',{className:'pad dim'},'Nothing saved yet. Open a drama and tap “Add to My List”.'));
 }
-function Profile({history,dramas,episodes,auto,setAuto,clearHistory,list}) {
+function Profile({history,dramas,episodes,auto,setAuto,clearHistory,list,syncError}) {
   return ui('div',null,ui('h2',null,'Profile'),ui(Account),ui(Membership),
     ui('p',{className:'pad dim'},list.length+' saved in My List.'),
+    syncError?ui('p',{className:'toast',role:'status'},'Account sync issue: '+syncError):null,
     ui('h2',null,'Settings'),
     ui('label',{className:'ep'},'Autoplay next episode',ui('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)})),
     ui('h2',null,'Viewing history'),
@@ -124,18 +126,33 @@ function App() {
   const [hasPremium,setHasPremium]=useState(false);
   const [loading,setLoading]=useState(true);
   const [loadError,setLoadError]=useState('');
+  const [userId,setUserId]=useState(null);
+  const [syncError,setSyncError]=useState('');
   const [list,setList]=useState(()=>readLocal('savora-list',[]).map(String));
   const [history,setHistory]=useState(()=>readLocal('savora-history',[]));
   const [auto,setAutoState]=useState(()=>readLocal('savora-auto',true));
   const setAuto=v=>{setAutoState(v);writeLocal('savora-auto',v);};
-  const watched=(dramaId,episodeId)=>setHistory(old=>{
-    const next=[{dramaId,episodeId},...old.filter(x=>String(x.episodeId)!==String(episodeId))].slice(0,50);
-    writeLocal('savora-history',next);return next;
-  });
-  const clearHistory=()=>{setHistory([]);writeLocal('savora-history',[]);};
+  const watched=(dramaId,episodeId)=>{
+    setHistory(old=>{
+      const next=[{dramaId,episodeId},...old.filter(x=>String(x.episodeId)!==String(episodeId))].slice(0,50);
+      writeLocal(localKey('history',userId),next);return next;
+    });
+    if(userId) sb.from('watch_history').upsert({user_id:userId,episode_id:Number(episodeId),position_seconds:0,updated_at:new Date().toISOString()},{onConflict:'user_id,episode_id'})
+      .then(({error})=>setSyncError(error?.message||''));
+  };
+  const clearHistory=()=>{
+    setHistory([]);writeLocal(localKey('history',userId),[]);
+    if(userId) sb.from('watch_history').delete().eq('user_id',userId).then(({error})=>setSyncError(error?.message||''));
+  };
   const toggle=id=>{
-    const key=String(id),next=list.includes(key)?list.filter(x=>x!==key):[...list,key];
-    setList(next);writeLocal('savora-list',next);
+    const key=String(id),removing=list.includes(key),next=removing?list.filter(x=>x!==key):[...list,key];
+    setList(next);writeLocal(localKey('list',userId),next);
+    if(userId){
+      const request=removing
+        ?sb.from('favourites').delete().eq('user_id',userId).eq('drama_id',Number(id))
+        :sb.from('favourites').upsert({user_id:userId,drama_id:Number(id)},{onConflict:'user_id,drama_id'});
+      request.then(({error})=>setSyncError(error?.message||''));
+    }
   };
   const reload=async()=>{
     setLoading(true);setLoadError('');
@@ -153,11 +170,62 @@ function App() {
       setDramas(rows);setEpisodes(ep.data||[]);setCategories(cats);
       const user=userResult.data?.user;
       if(user){
-        const sub=await sb.from('savora_subscriptions').select('id,status,current_period_end')
-          .eq('user_id',user.id).eq('status','active').gt('current_period_end',new Date().toISOString()).limit(1);
+        setUserId(user.id);
+        const [sub,fav,watch]=await Promise.all([
+          sb.from('savora_subscriptions').select('id,status,current_period_end')
+            .eq('user_id',user.id).eq('status','active').gt('current_period_end',new Date().toISOString()).limit(1),
+          sb.from('favourites').select('drama_id').eq('user_id',user.id),
+          sb.from('watch_history').select('episode_id,position_seconds,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(50)
+        ]);
         if(sub.error)throw sub.error;
         setHasPremium(!!sub.data?.length);
-      }else setHasPremium(false);
+        if(fav.error||watch.error){
+          setSyncError((fav.error||watch.error).message);
+          setList(readLocal(localKey('list',user.id),[]).map(String));
+          setHistory(readLocal(localKey('history',user.id),[]));
+        }else{
+          setSyncError('');
+          const cloudList=(fav.data||[]).map(x=>String(x.drama_id));
+          const accountList=readLocal(localKey('list',user.id),[]).map(String);
+          const mergedList=[...new Set([...cloudList,...accountList])];
+          const cloudListSet=new Set(cloudList);
+          const missingFavourites=mergedList.filter(id=>!cloudListSet.has(id)).map(id=>({user_id:user.id,drama_id:Number(id)}));
+          if(missingFavourites.length){
+            const {error}=await sb.from('favourites').upsert(missingFavourites,{onConflict:'user_id,drama_id'});
+            if(error)setSyncError(error.message);
+          }
+          setList(mergedList);writeLocal(localKey('list',user.id),mergedList);
+
+          const remoteHistory=(watch.data||[]).map(item=>{
+            const episode=byId(ep.data||[],item.episode_id);
+            return episode?{dramaId:episode.drama_id,episodeId:episode.id}:null;
+          }).filter(Boolean);
+          const accountHistory=readLocal(localKey('history',user.id),[]);
+          const historyMap=new Map();
+          [...remoteHistory,...accountHistory].forEach(item=>{
+            if(item?.episodeId!=null&&!historyMap.has(String(item.episodeId)))historyMap.set(String(item.episodeId),item);
+          });
+          const mergedHistory=[...historyMap.values()].slice(0,50);
+          const remoteIds=new Set(remoteHistory.map(item=>String(item.episodeId)));
+          const pendingHistory=accountHistory.filter((item,index,all)=>
+            item?.episodeId!=null&&!remoteIds.has(String(item.episodeId))&&
+            all.findIndex(other=>String(other?.episodeId)===String(item.episodeId))===index&&
+            byId(ep.data||[],item.episodeId)
+          );
+          if(pendingHistory.length){
+            const {error}=await sb.from('watch_history').upsert(pendingHistory.map(item=>({
+              user_id:user.id,episode_id:Number(item.episodeId),position_seconds:0,updated_at:new Date().toISOString()
+            })),{onConflict:'user_id,episode_id'});
+            if(error)setSyncError(error.message);
+          }
+          setHistory(mergedHistory);writeLocal(localKey('history',user.id),mergedHistory);
+        }
+      }else{
+        setUserId(null);setHasPremium(false);
+        setList(readLocal('savora-list',[]).map(String));
+        setHistory(readLocal('savora-history',[]));
+        setSyncError('');
+      }
     }catch(e){setLoadError(msgError(e));}
     finally{setLoading(false);}
   };
@@ -178,7 +246,7 @@ function App() {
   else if(playDrama&&playEpisode&&String(playEpisode.drama_id)===String(playDrama.id))screen=ui(Player,{drama:playDrama,episode:playEpisode,episodes:episodes.filter(e=>String(e.drama_id)===String(playDrama.id)),hasPremium,onWatched:watched,auto});
   else if(page==='search')screen=ui(Search,{dramas});
   else if(page==='list')screen=ui(MyList,{dramas,list});
-  else if(page==='profile')screen=ui(Profile,{history,dramas,episodes,auto,setAuto,clearHistory,list});
+  else if(page==='profile')screen=ui(Profile,{history,dramas,episodes,auto,setAuto,clearHistory,list,syncError});
   else if(page==='admin')screen=ui(Admin);
   return ui('div',{className:'app'},
     splash?ui('div',{className:'splash'},ui('div',{className:'brand'},'SAVORA'),ui('p',null,'Every Second Tells a Story.')):null,
