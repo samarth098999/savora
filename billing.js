@@ -27,11 +27,11 @@ function CoinWallet({onWallet}){
  };
  return h("section",{className:"s-wallet"},
   h("div",{className:"s-wallet-hero"},h("span",{className:"s-eyebrow"},"YOUR SAVORA WALLET"),h("strong",null,wallet?Number(wallet.total_coins).toLocaleString():"—"),h("span",null,"TOTAL COINS")),
-  !user?h("p",{className:"s-wallet-note"},"Log in or create an account to receive daily coins and save your balance."):null,
+  !user?h("div",null,h("p",{className:"s-wallet-note"},"Log in or create an account to receive daily coins and save your balance."),h(Account)):null,
   wallet?h("div",{className:"s-wallet-balances"},
    h("div",null,h("b",null,Number(wallet.daily_coins).toLocaleString()),h("span",null,"Daily free coins")),
    h("div",null,h("b",null,Number(wallet.purchased_coins).toLocaleString()),h("span",null,"Purchased coins"))):null,
-  h("div",{className:"s-wallet-info"},h("b",null,"10 free messages every day"),h("p",null,"You receive 50 free coins daily. Each AI story message costs "+(wallet?.message_cost??5)+" coins. Daily coins reset at midnight IST; purchased coins never expire.")),
+  h("div",{className:"s-wallet-info"},h("b",null,Math.floor((wallet?.daily_free_coins??50)/(wallet?.message_cost??5))+" free messages every day"),h("p",null,"You receive "+(wallet?.daily_free_coins??50)+" free coins daily. Each AI story message costs "+(wallet?.message_cost??5)+" coins. Daily coins reset at midnight IST; purchased coins never expire.")),
   h("h2",null,"Coin packs"),
   h("div",{className:"s-pack-grid"},packs.map(coins=>h("article",{key:coins,className:"s-pack-card"},h("b",null,coins.toLocaleString()+" coins"),h("span",null,"₹"+(coins/1000*30)),h("button",{className:"s-primary",disabled:busy||!user,onClick:()=>buy(coins)},busy?"Please wait":"Get coins")))),
   h("p",{className:"s-wallet-note"},"Before making a payment, make sure the account holder has approved it. Payments are verified securely before coins are credited."),
