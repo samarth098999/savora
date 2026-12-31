@@ -123,3 +123,38 @@
 
 /* Continue stories shelf */
 .s-continue{margin:0 0 25px}.s-continue .s-section-head{align-items:center;margin-bottom:12px}.s-continue .s-section-head h2{font:700 23px 'Playfair Display',serif;margin:0}.s-continue-row{display:flex;gap:11px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}.s-continue-card{flex:none;width:220px;display:flex;align-items:center;gap:11px;padding:9px;border:1px solid var(--s-line);border-radius:13px;background:var(--s-panel);text-align:left}.s-continue-art{width:62px;height:62px;flex:none;display:grid;place-items:center;border-radius:9px;background-size:cover;background-position:center;color:#fff;font-size:19px}.s-continue-copy{min-width:0;display:grid;gap:4px}.s-continue-copy b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s-continue-copy small{font-size:10px;color:var(--s-muted)}
+
+
+/* Kavana-inspired conversational story room */
+.s-chat-page{padding-bottom:118px}
+.s-story-heading{padding:15px 17px}
+.s-story-heading h1{font-size:clamp(27px,7vw,35px)}
+.s-story-heading>p:not(.s-eyebrow){font-size:13px;line-height:1.5}
+.s-character-select{gap:7px;padding:13px 0 15px;border-bottom:1px solid #ffffff12}
+.s-character-select>span{width:100%;font-size:9px;letter-spacing:1.6px;font-weight:700}
+.s-character-select button{display:inline-flex;align-items:center;gap:7px;padding:7px 11px}
+.s-character-dot{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:#8b627f;color:#fff;font-size:10px;font-style:normal;font-weight:700}
+.s-chat-log{gap:15px;padding:16px 0 20px;min-height:170px}
+.s-chat-row{width:100%;display:flex;align-items:flex-end;gap:8px}
+.s-chat-row.character-row{justify-content:flex-start}
+.s-chat-row.user-row{justify-content:flex-end}
+.s-chat-avatar{width:29px;height:29px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#805b7b,#3b2a45);border:1px solid #a87b9c;color:#fff;font-size:11px;font-weight:700}
+.s-chat-avatar.user-avatar{background:#33243b;border-color:#76516e;color:#f0cfe0;font-size:8px}
+.s-message{max-width:min(84%,520px);padding:10px 13px 12px;border-radius:16px;box-shadow:0 4px 16px #0002}
+.s-message.theirs{border-bottom-left-radius:5px;background:linear-gradient(145deg,#211b2a,#17141f);border-color:#403247}
+.s-message.mine{border-bottom-right-radius:5px;background:linear-gradient(145deg,#52364f,#39283e);border-color:#795777}
+.s-message small{display:block;font-size:9px;letter-spacing:1.35px;margin-bottom:5px;color:#e0aeca}
+.s-message p{font-size:14px;line-height:1.58;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.s-opening{max-width:100%;width:100%;padding:16px;border-radius:15px;background:linear-gradient(145deg,#211a2a,#17141e);border-color:#49364a}
+.s-opening>span{display:block;margin-bottom:8px}
+.s-opening p{font-size:13px;line-height:1.6}
+.s-opening p+p{margin-top:9px}
+.s-suggestions{padding:11px 0 12px;scrollbar-width:none}
+.s-suggestions button{background:#17131e;border-color:#49364a;color:#e2c8d9;padding:8px 12px}
+.s-composer{position:sticky;bottom:78px;z-index:4;background:#17131ef5;box-shadow:0 -12px 24px #0b0a10aa;backdrop-filter:blur(14px);padding:9px;border-radius:17px}
+.s-composer textarea{font-size:14px;max-height:120px;min-height:42px;padding:7px 5px}
+.s-composer .s-primary{min-height:39px;padding:8px 14px}
+.s-nav{height:68px}
+.s-nav button{min-width:0;flex:1}
+.s-nav button b{font-size:20px}
+@media(max-width:420px){.s-chat-page{padding-left:13px;padding-right:13px}.s-message{max-width:86%}.s-chat-avatar{width:26px;height:26px}.s-story-heading{padding:14px}}
