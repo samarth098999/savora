@@ -161,3 +161,10 @@
 
 .s-chat-wallet{display:inline-flex;align-items:center;gap:6px;margin:9px 0 0 8px;padding:8px 12px;border:1px solid #76516e;border-radius:999px;background:#251a2b;color:#f0cde0;font-size:12px;font-weight:700}
 .s-chat-wallet:active{transform:scale(.98)}
+
+.s-global-wallet{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;padding:7px 11px;border:1px solid #795676;border-radius:999px;background:#281c2c;color:#f0cfe0;font-size:11px;font-weight:800;white-space:nowrap}
+.s-top{gap:9px}
+.s-top .s-language-picker{min-width:0}
+.s-top .s-avatar{flex:none}
+.s-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:390px){.s-global-wallet{padding:6px 8px;font-size:10px}.s-top{gap:6px}.s-language-picker select{max-width:88px}}
