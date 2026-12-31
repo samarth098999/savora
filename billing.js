@@ -1,4 +1,5 @@
 // SAVORA coin wallet and administrator coin controls. Purchases are credited only by the signed Razorpay webhook.
+const walletText=(en,hi,hinglish)=>activeLanguage==="Hindi"?hi:activeLanguage==="Hinglish"?hinglish:en;
 function CoinWallet({onWallet}){
  const {useState,useEffect}=React;
  const [wallet,setWallet]=useState(null),[history,setHistory]=useState([]),[user,setUser]=useState(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
