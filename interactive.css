@@ -189,3 +189,42 @@
 .s-character-bio{flex-basis:100%;margin:3px 0 0 2px;color:var(--s-muted);font-size:11px;line-height:1.45}
 .s-composer textarea{width:100%;line-height:1.45}
 .s-nav button{flex:1}
+
+/* SAVORA premium discovery redesign */
+.savora{max-width:1100px;padding-bottom:98px;background:radial-gradient(ellipse at 75% 0%,#3a2440 0,transparent 38%),#0b0911}
+.s-top{height:76px;padding:10px clamp(16px,4vw,42px);background:#0b0911eF}
+.s-home-hero{position:relative;overflow:hidden;min-height:390px;margin:22px clamp(14px,3vw,32px) 38px;padding:0;border:1px solid #80617b66;border-radius:24px;background:#17121e;justify-content:flex-end}
+.s-hero-art{position:absolute;inset:0;background-size:cover;background-position:center 42%;opacity:.96}
+.s-hero-content{position:relative;z-index:1;padding:clamp(24px,5vw,54px);max-width:650px}
+.s-home-hero h1{font-size:clamp(38px,7vw,66px);letter-spacing:-1.2px;max-width:600px}
+.s-home-hero p:not(.s-eyebrow){max-width:430px;font-size:15px;line-height:1.7;color:#eee3ef}
+.s-home-hero .s-primary{margin-top:4px}
+.s-discovery-tabs{display:flex;gap:22px;overflow:auto;padding:0 clamp(16px,3vw,34px) 20px;border-bottom:1px solid #ffffff12;scrollbar-width:none}
+.s-discovery-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 0 12px;color:#a99eae;font-size:14px;white-space:nowrap}
+.s-discovery-tabs button.selected{color:#f2d4e5;border-color:#dba9c3;font-weight:700}
+.s-savora-section{padding-top:22px}
+.s-section-head{padding:0 clamp(16px,3vw,34px);margin-top:22px}
+.s-section-head h2{font-size:29px}
+.s-genres{padding-left:clamp(16px,3vw,34px);padding-right:clamp(16px,3vw,34px)}
+.s-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:0 clamp(14px,3vw,34px)}
+.s-art-card{position:relative;overflow:hidden;border-radius:17px;background:#17131e;border:1px solid #ffffff18;transition:transform .18s,border-color .18s}
+.s-art-card:active{transform:scale(.985)}
+.s-art-card .s-cover{height:clamp(190px,29vw,310px);padding:13px;justify-content:space-between;background-position:center}
+.s-art-card .s-cover>span{background:#0b0911bb;border:1px solid #ffffff2b;backdrop-filter:blur(8px)}
+.s-art-title{margin-top:auto;display:grid;gap:5px;text-align:left}
+.s-art-title b{font:700 clamp(20px,3vw,29px)/1.08 'Playfair Display',serif;text-shadow:0 3px 18px #000}
+.s-art-title small{font-size:11px;color:#e4d9e5;text-shadow:0 2px 8px #000}
+.s-art-card .s-card-copy{padding:10px 12px 12px}
+.s-art-card .s-card-copy span{font-size:11px;color:#c0b2c5}
+.s-continue-row{display:flex;gap:13px;overflow:auto;padding:0 18px 12px;scrollbar-width:none}
+.s-continue-card{flex:0 0 210px;max-width:72%;border:1px solid #ffffff18;border-radius:15px;overflow:hidden;background:#17131e;text-align:left;padding:0}
+.s-continue-art{height:110px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.s-continue-copy{display:grid;gap:3px;padding:10px}
+.s-continue-copy b{font-size:13px}
+.s-continue-copy small{font-size:10px;color:#b9acbf}
+.s-create-banner{margin:30px clamp(14px,3vw,32px);padding:25px}
+.s-nav{width:100%;max-width:1100px;height:76px;justify-content:space-evenly;background:#100d17f5}
+.s-nav button{flex:1;max-width:180px}
+.s-chat-page,.s-chats-page,.s-library,.s-create-page{max-width:760px;margin:auto;padding-left:clamp(15px,3vw,26px);padding-right:clamp(15px,3vw,26px)}
+@media(min-width:720px){.s-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.s-home-hero{min-height:450px}.s-art-card .s-cover{height:300px}}
+@media(max-width:440px){.s-home-hero{min-height:350px;margin-top:12px}.s-home-hero h1{font-size:40px}.s-art-card .s-cover{height:205px}.s-discovery-tabs{gap:18px}.s-top{gap:7px}}
