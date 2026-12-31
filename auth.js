@@ -60,7 +60,7 @@ function Account(){
     h('p',{className:'dim'},user.email_confirmed_at?'Email verified':'Email not verified'),
     h('input',{type:'text',value:name,maxLength:40,placeholder:'Display name','aria-label':'Display name',onChange:e=>setName(e.target.value)}),
     admin && button('Admin dashboard',()=>{location.hash='admin';},'btn'),
-    button('Save name',()=>act(()=>sb.from('profiles').update({display_name:name.trim()}).eq('id',user.id),'Name saved.')),
+    button('Save name',()=>{const displayName=name.trim();if(!displayName){setMsg('Please enter a display name.');return;}return act(()=>sb.from('profiles').upsert({id:user.id,display_name:displayName},{onConflict:'id'}).select('id').single(),'Name saved.');}),
     button('Delete account',deleteAccount,'btn ghost'),
     h('div',{className:'auth-legal-links',style:{marginTop:18,paddingTop:16,borderTop:'1px solid rgba(255,255,255,.12)',display:'flex',gap:12,flexWrap:'wrap',justifyContent:'center',fontSize:13}},
       h('a',{href:'/privacy.html'},'Privacy Policy'),
