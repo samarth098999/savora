@@ -39,7 +39,7 @@ function App(){
    h('section',{className:'s-hero'},h('p',{className:'s-eyebrow'},'YOUR WORLD. YOUR CHOICES.'),h('h1',null,'Step inside.\nChange everything.'),h('p',null,'Choose a world, meet its characters, and shape the story with every message.'),h('button',{className:'s-primary',onClick:()=>document.getElementById('s-stories')?.scrollIntoView({behavior:'smooth'})},'Explore stories  →')),
    h('div',{className:'s-section-head'},h('div',null,h('p',{className:'s-eyebrow'},'FIND YOUR NEXT WORLD'),h('h2',null,'Explore stories')),h('span',{className:'s-count'},visible.length+' stories')),
    h('div',{className:'s-genres'},genres.map(g=>h('button',{key:g,className:genre===g?'selected':'',onClick:()=>setGenre(g)},g))),
-   h('section',{id:'s-stories',className:'s-cards'},visible.map(s=>h('button',{key:s.id,className:'s-story-card',onClick:()=>start(s)},h('div',{className:'s-cover',style:{background:s.cover}},h('span',null,s.genre),h('b',null,s.title)),h('div',{className:'s-card-copy'},h('b',null,s.title),h('span',null,s.tag||s.genre)))),
+   h('section',{id:'s-stories',className:'s-cards'},visible.map(s=>h('button',{key:s.id,className:'s-story-card',onClick:()=>start(s)},h('div',{className:'s-cover',style:{background:s.cover}},h('span',null,s.genre),h('b',null,s.title)),h('div',{className:'s-card-copy'},h('b',null,s.title),h('span',null,s.tag||s.genre))))),
    h('section',{className:'s-create-banner'},h('div',null,h('p',{className:'s-eyebrow'},'YOUR IMAGINATION, YOUR RULES'),h('h2',null,'Create a world of your own'),h('p',null,'Invent a character and set the opening scene.' )),h('button',{className:'s-primary',onClick:()=>setPage('create')},'Create a story'))
   ):null,
   page==='story'&&story?h('main',{className:'s-chat-page'},
