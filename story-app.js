@@ -103,7 +103,8 @@ function App(){
     if(error)throw error;
     if(!data?.reply)throw new Error('The story service returned no reply.');
     updateSession([...next.slice(0,-1),{role:'assistant',text:data.reply}]);
-    if(data.wallet)setWallet(data.wallet);\n    if(data.mode==='preview')setNotice(data.notice||\"Free preview mode: the live AI provider is not connected yet.\");
+    if(data.wallet)setWallet(data.wallet);
+    if(data.mode==='preview')setNotice(data.notice||'Free preview mode: the live AI provider is not connected yet.');
    }catch(e){
     let msg=e?.message||'The AI story service is temporarily unavailable.';
     try{const detail=await e.context.json();msg=detail.error||msg}catch{}
