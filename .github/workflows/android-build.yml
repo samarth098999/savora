@@ -12,6 +12,11 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,12 +32,49 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Build web assets
-        run: npm run build:web
+        run: |
+          npm run build:web
+          test -s www/index.html
+          test -s www/privacy.html
+          test -s www/terms.html
+          test -s www/delete-account.html
+          test -s www/contact.html
       - name: Generate Android project
         run: npx cap add android
       - name: Sync Android project
         run: npx cap sync android
-      - name: Build debug APK and unsigned release bundle
+      - name: Verify Play target API
+        run: grep -E 'targetSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
+      - name: Configure release signing
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        working-directory: android
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/savora-release.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle")
+          s = p.read_text()
+          marker = "android {"
+          if marker not in s:
+              raise SystemExit("Could not find android block in app/build.gradle")
+          signing = """
+              signingConfigs {
+                  release {
+                      storeFile file("savora-release.keystore")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          """
+          s = s.replace(marker, marker + signing, 1)
+          release = re.search(r"(buildTypes\\s*\\{\\s*release\\s*\\{)", s)
+          if not release:
+              raise SystemExit("Could not find release build type")
+          s = s[:release.end()] + "\\n            signingConfig signingConfigs.release" + s[release.end():]
+          p.write_text(s)
+          PY
+      - name: Build debug APK and release bundle
         working-directory: android
         run: |
           chmod +x gradlew
