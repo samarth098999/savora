@@ -13,6 +13,7 @@ const starterStories=[
 const genres=['All','Drama','Fantasy','Mystery','Thriller','Horror','Mythology','Crime','Campus','Friendship'];
 const initial=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{stories:starterStories,sessions:{},saved:[],custom:[]}}catch{return {stories:starterStories,sessions:{},saved:[],custom:[]}}};
 function App(){
+ const [language,setLanguage]=useState(()=>localStorage.getItem(LANG_KEY)||'English');
  const [db,setDb]=useState(initial),[page,setPage]=useState('discover'),[genre,setGenre]=useState('All'),[active,setActive]=useState(null),[character,setCharacter]=useState(''),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[creator,setCreator]=useState({title:'',genre:'Fantasy',intro:'',character:'',personality:''});
  useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(db))},[db]);
  useEffect(()=>{localStorage.setItem(LANG_KEY,language)},[language]);
