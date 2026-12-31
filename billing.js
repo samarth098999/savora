@@ -32,7 +32,7 @@ function CoinWallet({onWallet}){
   wallet?h("div",{className:"s-wallet-balances"},
    h("div",null,h("b",null,Number(wallet.daily_coins).toLocaleString()),h("span",null,walletText("Daily free coins","रोज़ के मुफ़्त कॉइन्स","Daily free coins"))),
    h("div",null,h("b",null,Number(wallet.purchased_coins).toLocaleString()),h("span",null,walletText("Purchased coins","खरीदे गए कॉइन्स","Kharide gaye coins")))):null,
-  h("div",{className:"s-wallet-info"},h("b",null,Math.floor((wallet?.daily_free_coins??50)/(wallet?.message_cost??5))+" "+walletText("free messages every day","मुफ़्त मैसेज हर दिन","free messages har din")),h("p",null,walletText("You receive ","आपको रोज़ ","Aapko roz ")+(wallet?.daily_free_coins??50)+walletText(" free coins daily. Each AI story message costs "," मुफ़्त कॉइन्स मिलते हैं। हर AI स्टोरी मैसेज की कीमत "," free coins milte hain. Har AI story message ki cost ")+(wallet?.message_cost??5)+walletText(" coins. Daily coins reset at midnight IST; purchased coins never expire."," कॉइन्स है। रोज़ के कॉइन्स IST के अनुसार आधी रात को रीसेट होंगे; खरीदे गए कॉइन्स की समय-सीमा नहीं है।"," coins hai. Daily coins midnight IST par reset honge; purchased coins expire nahi honge."))),
+  h("div",{className:"s-wallet-info"},h("b",null,(wallet?.message_cost??5)+" "+walletText("coins per AI message","हर AI मैसेज पर कॉइन्स","coins har AI message par")),h("p",null,walletText("Daily free coins are disabled. Buy a coin pack or receive coins from a SAVORA administrator. Purchased and admin-granted coins stay in your wallet until spent.","रोज़ मिलने वाले मुफ़्त कॉइन्स बंद हैं। कॉइन पैक खरीदें या SAVORA एडमिन से कॉइन्स प्राप्त करें। खरीदे गए और एडमिन द्वारा दिए गए कॉइन्स खर्च होने तक वॉलेट में रहेंगे।","Daily free coins band hain. Coin pack kharidein ya SAVORA admin se coins paayein. Purchased aur admin-granted coins kharch hone tak wallet mein rahenge."))),
   h("h2",null,walletText("Coin packs","कॉइन पैक","Coin packs")),
   h("div",{className:"s-pack-grid"},packs.map(coins=>h("article",{key:coins,className:"s-pack-card"},h("b",null,coins.toLocaleString()+" coins"),h("span",null,"₹"+(coins/1000*30)),h("button",{className:"s-primary",disabled:busy||!user,onClick:()=>buy(coins)},busy?walletText("Please wait","कृपया प्रतीक्षा करें","Please wait"):walletText("Get coins","कॉइन्स पाएँ","Coins paayein"))))),
   h("p",{className:"s-wallet-note"},walletText("Before making a payment, make sure the account holder has approved it. Payments are verified securely before coins are credited.","पेमेंट करने से पहले अकाउंट होल्डर की अनुमति लें। कॉइन्स सुरक्षित पेमेंट पुष्टि के बाद ही जुड़ेंगे।","Payment se pehle account holder ki permission lein. Secure confirmation ke baad hi coins add honge.")),
@@ -45,7 +45,7 @@ function CoinWallet({onWallet}){
 function AdminBilling(){
  const {useState,useEffect}=React;
  const [settings,setSettings]=useState({message_cost:5,daily_free_coins:50}),[payments,setPayments]=useState([]);
- const [userId,setUserId]=useState(""),[amount,setAmount]=useState(""),[note,setNote]=useState("Admin adjustment"),[target,setTarget]=useState(null);
+ const [userEmail,setUserEmail]=useState(""),[amount,setAmount]=useState(""),[note,setNote]=useState("Admin adjustment"),[target,setTarget]=useState(null);
  const [busy,setBusy]=useState(false),[msg,setMsg]=useState("");
  const load=async()=>{
   const [{data:s,error:se},{data:p,error:pe}]=await Promise.all([
@@ -59,9 +59,9 @@ function AdminBilling(){
   const {data,error}=await sb.rpc("savora_admin_update_coin_settings",{p_message_cost:Number(settings.message_cost),p_daily_free_coins:Number(settings.daily_free_coins)});
   if(error)throw error;setSettings(data);setMsg("Coin settings saved.");
  }catch(e){setMsg(e.message);}finally{setBusy(false);}};
- const lookup=async e=>{e.preventDefault();setBusy(true);setMsg("");try{const {data,error}=await sb.rpc("savora_admin_get_wallet",{p_user_id:userId.trim()});if(error)throw error;setTarget(data);}catch(e){setTarget(null);setMsg(e.message);}finally{setBusy(false);}};
+ const lookup=async e=>{e.preventDefault();setBusy(true);setMsg("");try{const {data,error}=await sb.rpc("savora_admin_wallet_by_email",{p_email:userEmail.trim()});if(error)throw error;setTarget(data);}catch(e){setTarget(null);setMsg(e.message);}finally{setBusy(false);}};
  const adjust=async e=>{e.preventDefault();setBusy(true);setMsg("");try{
-  const {data,error}=await sb.rpc("savora_admin_adjust_coins",{p_user_id:userId.trim(),p_amount:Number(amount),p_note:note});
+  const {data,error}=await sb.rpc("savora_admin_adjust_coins_by_email",{p_email:userEmail.trim(),p_amount:Number(amount),p_note:note});
   if(error)throw error;setTarget(data);setAmount("");setMsg("Wallet adjusted.");
  }catch(e){setMsg(e.message);}finally{setBusy(false);}};
  const captured=payments.filter(p=>p.status==="captured");
@@ -73,8 +73,8 @@ function AdminBilling(){
    h("label",{className:"field"},"Coins per AI message",h("input",{type:"number",min:1,max:1000,required:true,value:settings.message_cost,onChange:e=>setSettings({...settings,message_cost:e.target.value})})),
    h("label",{className:"field"},walletText("Daily free coins","रोज़ के मुफ़्त कॉइन्स","Daily free coins"),h("input",{type:"number",min:0,max:100000,required:true,value:settings.daily_free_coins,onChange:e=>setSettings({...settings,daily_free_coins:e.target.value})})),
    h("button",{className:"btn",disabled:busy},"Save coin settings")),
-  h("form",{className:"pad",onSubmit:lookup},h("h3",null,"Find a user wallet"),h("label",{className:"field"},"User ID (UUID)",h("input",{required:true,value:userId,placeholder:"Paste the user's account ID",onChange:e=>setUserId(e.target.value)})),h("button",{className:"btn ghost",disabled:busy},"View wallet")),
-  target?h("form",{className:"pad",onSubmit:adjust},h("p",null,"Daily: "+target.daily_coins+" · Purchased: "+target.purchased_coins+" · Total: "+target.total_coins),h("label",{className:"field"},"Add or deduct purchased coins (+/-)",h("input",{type:"number",required:true,value:amount,placeholder:"e.g. 500 or -100",onChange:e=>setAmount(e.target.value)})),h("label",{className:"field"},"Reason",h("input",{value:note,onChange:e=>setNote(e.target.value)})),h("button",{className:"btn",disabled:busy||!amount||Number(amount)===0},"Apply adjustment")):null,
+  h("form",{className:"pad",onSubmit:lookup},h("h3",null,"Find a user by email"),h("label",{className:"field"},"Registered user email",h("input",{type:"email",required:true,value:userEmail,placeholder:"user@example.com",onChange:e=>setUserEmail(e.target.value)})),h("button",{className:"btn ghost",disabled:busy},"Find wallet")),
+  target?h("form",{className:"pad",onSubmit:adjust},h("p",null,"Account: "+(target.email||userEmail)+" · Daily: "+target.daily_coins+" · Purchased/admin-granted: "+target.purchased_coins+" · Total: "+target.total_coins),h("label",{className:"field"},"Coins to grant (positive number)",h("input",{type:"number",min:1,max:1000000,required:true,value:amount,placeholder:"e.g. 500",onChange:e=>setAmount(e.target.value)})),h("label",{className:"field"},"Reason",h("input",{value:note,onChange:e=>setNote(e.target.value)})),h("button",{className:"btn",disabled:busy||!amount||Number(amount)<=0},"Grant coins")):null,
   h("h3",{className:"pad"},"Recent coin payments"),
   payments.slice(0,20).map(p=>h("div",{className:"ep",key:p.id},h("span",null,(p.coins||0).toLocaleString()+" coins · ₹"+(p.amount_paise/100).toFixed(2)),h("span",{className:"dim"},p.status+" · "+new Date(p.created_at).toLocaleDateString()))),
   msg?h("p",{className:"toast",role:"status"},msg):null);
