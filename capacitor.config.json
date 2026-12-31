@@ -1,0 +1,9 @@
+{
+  "appId": "com.savora.aistories",
+  "appName": "SAVORA",
+  "webDir": "www",
+  "backgroundColor": "#0b0a10",
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -461,3 +461,11 @@ body{background:#090910;color:var(--s-text);font-size:15px}
 .s-story-scenes{margin:8px 0 12px}
 @media(max-width:390px){.s-room-topbar{gap:6px}.s-room-title b{font-size:12px}.s-scene-card{min-height:150px}.s-message{max-width:88%}}
 @media(prefers-reduced-motion:reduce){.s-typing i{animation:none}}
+
+/* Safety and moderation controls */
+.s-report-reply{display:inline-flex;align-items:center;margin-top:8px;padding:5px 9px;border:1px solid #80617a;border-radius:999px;background:#201a27;color:#e8c8dc;font:600 10px/1.2 system-ui,sans-serif;cursor:pointer}
+.s-report-reply:focus-visible,.s-terms-consent input:focus-visible{outline:2px solid #f0c2d7;outline-offset:3px}
+.s-terms-consent{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid #59445b;border-radius:12px;background:#211a29;color:#e8dce8;font-size:12px;line-height:1.55}
+.s-terms-consent input{width:18px;height:18px;flex:0 0 auto;margin:1px 0 0;accent-color:#d9a4bf}
+.s-terms-consent a{color:#f0c2d7;text-decoration:underline}
+.sav-admin-preview p{overflow-wrap:anywhere;white-space:pre-wrap}
