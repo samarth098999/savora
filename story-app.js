@@ -91,7 +91,7 @@ const SAVORA_ART={
  'star-crossed-campus':'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=88',
  'last-signal':'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=88',
  'clockmakers-map':'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=88',
- 'monsoon-letters':'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=88,
+ 'monsoon-letters':'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=88',
  'hidden-gallery':'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=88'
 };
 starterStories.forEach(s=>{if(SAVORA_ART[s.id])s.coverImage=SAVORA_ART[s.id]});
