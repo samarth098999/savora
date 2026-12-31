@@ -7,6 +7,7 @@ function Admin(){
   const [stats,setStats]=useState(null);
   const [stories,setStories]=useState([]);
   const [users,setUsers]=useState([]);
+  const [reports,setReports]=useState([]);
   const [storyFilter,setStoryFilter]=useState('all');
   const [storySearch,setStorySearch]=useState('');
   const [userSearch,setUserSearch]=useState('');
@@ -27,6 +28,13 @@ function Admin(){
     if(error)throw error;
     setStories(data||[]);
   };
+  const loadReports=async()=>{
+    const {data,error}=await sb.from('content_reports')
+      .select('id,report_type,story_id,story_title,language,reported_text,reason,status,created_at')
+      .order('created_at',{ascending:false}).limit(100);
+    if(error)throw error;
+    setReports(data||[]);
+  };
   const loadUsers=async()=>{
     const {data,error}=await sb.from('profiles')
       .select('id,display_name,created_at').order('created_at',{ascending:false}).limit(100);
@@ -35,7 +43,7 @@ function Admin(){
   };
   const refresh=async()=>{
     setLoading(true);setMsg('');
-    try{await Promise.all([loadStats(),loadStories(),loadUsers()]);}
+    try{await Promise.all([loadStats(),loadStories(),loadUsers(),loadReports()]);}
     catch(e){setMsg(e.message||'Could not load SAVORA admin data.');}
     finally{setLoading(false);}
   };
@@ -57,6 +65,17 @@ function Admin(){
   },[]);
   useEffect(()=>{if(access==='allowed')refresh();},[access]);
 
+  const changeReportStatus=async(report,status)=>{
+    setBusy(true);setMsg('');
+    try{
+      const {error}=await sb.from('content_reports').update({status}).eq('id',report.id);
+      if(error)throw error;
+      setMsg('Report status updated.');
+      await loadReports();
+    }catch(e){setMsg(e.message||'Could not update this report.');}
+    finally{setBusy(false);}
+  };
+
   const changeStatus=async(story,status)=>{
     setBusy(true);setMsg('');
     try{
@@ -72,10 +91,23 @@ function Admin(){
   if(access==='checking')return h('section',{className:'s-admin-page'},h('p',{className:'pad'},'Verifying administrator access…'));
   if(access!=='allowed')return h('section',{className:'s-admin-page'},h('h2',null,'SAVORA Admin'),h('p',{className:'pad',role:'status'},msg||'Administrator access required.'));
 
-  const nav=[['overview','Overview'],['stories','Story management'],['users','Users'],['wallet','Coins & payments']];
+  const nav=[['overview','Overview'],['stories','Story management'],['reports','Content reports'],['users','Users'],['wallet','Coins & payments']];
   const metric=(label,value,detail)=>h('article',{className:'sav-admin-metric'},h('span',null,label),h('b',null,value==null?'—':Number(value).toLocaleString()),h('small',null,detail));
   const filteredStories=stories.filter(s=>(storyFilter==='all'||s.status===storyFilter)&&(!storySearch||[s.title,s.genre,s.owner_id].join(' ').toLowerCase().includes(storySearch.toLowerCase())));
   const filteredUsers=users.filter(u=>!userSearch||[u.display_name||'',u.id].join(' ').toLowerCase().includes(userSearch.toLowerCase()));
+  const reportCard=report=>h('article',{className:'sav-admin-story',key:report.id},
+    h('div',{className:'sav-admin-story-head'},
+      h('div',null,h('b',null,(report.report_type==='ai_reply'?'AI reply':'Community story')+' · '+report.story_title),h('span',null,report.language+' · '+new Date(report.created_at).toLocaleString())),
+      h('span',{className:'sav-admin-status '+report.status},report.status)
+    ),
+    h('p',null,'Reason: '+report.reason),
+    h('div',{className:'sav-admin-preview'},h('b',null,'Reported content'),h('p',null,report.reported_text)),
+    h('div',{className:'sav-admin-actions'},
+      report.status!=='reviewing'?h('button',{className:'btn ghost',disabled:busy,onClick:()=>changeReportStatus(report,'reviewing')},'Mark reviewing'):null,
+      report.status!=='resolved'?h('button',{className:'btn',disabled:busy,onClick:()=>changeReportStatus(report,'resolved')},'Resolve'):null,
+      report.status!=='dismissed'?h('button',{className:'btn ghost',disabled:busy,onClick:()=>changeReportStatus(report,'dismissed')},'Dismiss'):null
+    )
+  );
   const storyCard=story=>h('article',{className:'sav-admin-story',key:story.id},
     h('div',{className:'sav-admin-story-head'},
       h('div',null,h('b',null,story.title),h('span',null,(story.genre||'Story')+' · '+(story.content_rating||'teen'))),
@@ -110,6 +142,10 @@ function Admin(){
         metric('Archived',stats?.archived_stories,'Not shown in discovery')
       ),
       h('div',{className:'sav-admin-panel'},h('h2',null,'Needs review'),h('p',null,'Draft stories are not visible in the public story catalogue. Review the opening scene and description before publishing.'),h('button',{className:'btn',onClick:()=>setTab('stories')},'Review stories'))
+    ):null,
+    tab==='reports'?h('div',{className:'sav-admin-content'},
+      h('div',{className:'sav-admin-section-title'},h('div',null,h('h2',null,'Content reports'),h('p',null,'Review AI replies and community stories reported by users. Take action promptly and record the outcome.')),h('span',null,reports.length+' loaded')),
+      reports.length?reports.map(reportCard):h('p',{className:'pad'},'No content reports have been submitted.')
     ):null,
     tab==='stories'?h('div',{className:'sav-admin-content'},
       h('div',{className:'sav-admin-section-title'},h('div',null,h('h2',null,'Story management'),h('p',null,'Review creator submissions and manage what appears in discovery.')),h('span',null,stories.length+' loaded')),
