@@ -158,3 +158,6 @@
 .s-nav button{min-width:0;flex:1}
 .s-nav button b{font-size:20px}
 @media(max-width:420px){.s-chat-page{padding-left:13px;padding-right:13px}.s-message{max-width:86%}.s-chat-avatar{width:26px;height:26px}.s-story-heading{padding:14px}}
+
+.s-chat-wallet{display:inline-flex;align-items:center;gap:6px;margin:9px 0 0 8px;padding:8px 12px;border:1px solid #76516e;border-radius:999px;background:#251a2b;color:#f0cde0;font-size:12px;font-weight:700}
+.s-chat-wallet:active{transform:scale(.98)}
