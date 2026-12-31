@@ -2,6 +2,8 @@
 const {useState,useEffect}=React;
 const sh=React.createElement;
 const KEY='savora-interactive-v1';
+const LANG_KEY='savora-language-v1';
+const LANGUAGES=[{id:'English',label:'English'},{id:'Hindi',label:'हिन्दी'},{id:'Hinglish',label:'Hinglish'}];
 const starterStories=[
  {id:'midnight-library',title:'The Midnight Library',genre:'Mystery',tag:'A secret after closing time',cover:'linear-gradient(145deg,#17243b,#8b5c79)',intro:'Rain taps against the library windows. You are the new night assistant. At exactly midnight, a book slides from a locked shelf and opens to a page with your name on it.',cast:[{name:'Aarav',role:'The quiet archivist',voice:'observant and guarded'},{name:'Mira',role:'A curious journalist',voice:'bold and quick-witted'}]},
  {id:'crown-of-embers',title:'Crown of Embers',genre:'Fantasy',tag:'A kingdom waiting for its heir',cover:'linear-gradient(145deg,#341b30,#d0783f)',intro:'The palace bells ring as a letter sealed in gold arrives. The royal council says the old prophecy is real—and they need your decision before sunrise.',cast:[{name:'Prince Kael',role:'The reluctant heir',voice:'formal but thoughtful'},{name:'Ilyra',role:'The palace mage',voice:'mysterious and direct'}]},
@@ -13,13 +15,14 @@ const initial=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{stories:st
 function App(){
  const [db,setDb]=useState(initial),[page,setPage]=useState('discover'),[genre,setGenre]=useState('All'),[active,setActive]=useState(null),[character,setCharacter]=useState(''),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[creator,setCreator]=useState({title:'',genre:'Fantasy',intro:'',character:'',personality:''});
  useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(db))},[db]);
+ useEffect(()=>{localStorage.setItem(LANG_KEY,language)},[language]);
  const story=db.stories.find(s=>s.id===active);
  const session=story?(db.sessions[story.id]||[]):[];
  const updateSession=items=>setDb(old=>({...old,sessions:{...old.sessions,[active]:items}}));
  const start=s=>{setActive(s.id);setCharacter(s.cast?.[0]?.name||'');setPage('story');setNotice('')};
  const send=async text=>{const line=text.trim();if(!line||busy||!story)return;const who=character||story.cast?.[0]?.name||'Guide';const next=[...session,{role:'user',text:line},{role:'assistant',text:'…',pending:true}];updateSession(next);setDraft('');setBusy(true);setNotice('');
    try{
-    const {data,error}=await sb.functions.invoke('story-chat',{body:{story:{title:story.title,genre:story.genre,intro:story.intro},cast:story.cast||[],character:who,history:session.slice(-16).map(m=>({role:m.role,content:m.text})),message:line}});
+    const {data,error}=await sb.functions.invoke('story-chat',{body:{language,story:{title:story.title,genre:story.genre,intro:story.intro},cast:story.cast||[],character:who,history:session.slice(-16).map(m=>({role:m.role,content:m.text})),message:line}});
     if(error)throw error;
     if(!data?.reply)throw new Error('The story service returned no reply.');
     updateSession([...next.slice(0,-1),{role:'assistant',text:data.reply}]);
@@ -34,7 +37,7 @@ function App(){
  const field=(label,key,placeholder,type='text')=>sh('label',{className:'s-field'},label,sh('input',{type,placeholder,value:creator[key],onChange:e=>setCreator(v=>({...v,[key]:e.target.value}))}));
  const visible=db.stories.filter(s=>(genre==='All'||s.genre===genre));
  return sh('div',{className:'savora'},
-  sh('header',{className:'s-top'},sh('button',{className:'s-logo',onClick:()=>setPage('discover')},'SAVORA',sh('span',null,'AI STORIES')),sh('button',{className:'s-avatar',onClick:()=>setPage('library')},'✦')),
+  sh('header',{className:'s-top'},sh('button',{className:'s-logo',onClick:()=>setPage('discover')},'SAVORA',sh('span',null,'AI STORIES')),sh('label',{className:'s-language-picker'},sh('span',null,'Language'),sh('select',{value:language,onChange:e=>setLanguage(e.target.value),'aria-label':'Choose story language'},LANGUAGES.map(l=>sh('option',{key:l.id,value:l.id},l.label)))),sh('button',{className:'s-avatar',onClick:()=>setPage('library')},'✦')),
   page==='discover'?sh('main',null,
    sh('section',{className:'s-hero'},sh('p',{className:'s-eyebrow'},'YOUR WORLD. YOUR CHOICES.'),sh('h1',null,'Step inside.\nChange everything.'),sh('p',null,'Choose a world, meet its characters, and shape the story with every message.'),sh('button',{className:'s-primary',onClick:()=>document.getElementById('s-stories')?.scrollIntoView({behavior:'smooth'})},'Explore stories  →')),
    sh('div',{className:'s-section-head'},sh('div',null,sh('p',{className:'s-eyebrow'},'FIND YOUR NEXT WORLD'),sh('h2',null,'Explore stories')),sh('span',{className:'s-count'},visible.length+' stories')),
