@@ -52,6 +52,21 @@ const UI_TEXT={
   "Create": { Hindi: "बनाएँ", Hinglish: "Banayein" }
 };
 const t=(key)=>UI_TEXT[key]?.[language]||key;
+Object.assign(UI_TEXT,{
+  "← All stories": { Hindi: "← सभी कहानियाँ", Hinglish: "← Saari kahaniyan" },
+  "← Back": { Hindi: "← वापस", Hinglish: "← Wapas" },
+  "YOU": { Hindi: "आप", Hinglish: "AAP" },
+  "Drama": { Hindi: "नाटक", Hinglish: "Drama" },
+  "Fantasy": { Hindi: "फैंटेसी", Hinglish: "Fantasy" },
+  "Mystery": { Hindi: "रहस्य", Hinglish: "Rahasya" },
+  "Thriller": { Hindi: "थ्रिलर", Hinglish: "Thriller" },
+  "Horror": { Hindi: "हॉरर", Hinglish: "Horror" },
+  "Mythology": { Hindi: "पौराणिक", Hinglish: "Pauranik" },
+  "Crime": { Hindi: "क्राइम", Hinglish: "Crime" },
+  "Campus": { Hindi: "कैंपस", Hinglish: "Campus" },
+  "Friendship": { Hindi: "दोस्ती", Hinglish: "Dosti" },
+  "All": { Hindi: "सभी", Hinglish: "Sabhi" }
+});
 const LANGUAGES=[{id:'English',label:'English'},{id:'Hindi',label:'हिन्दी'},{id:'Hinglish',label:'Hinglish'}];
 const starterStories=[
  {id:'midnight-library',title:'The Midnight Library',genre:'Mystery',tag:'A secret after closing time',cover:'linear-gradient(145deg,#17243b,#8b5c79)',intro:'Rain taps against the library windows. You are the new night assistant. At exactly midnight, a book slides from a locked shelf and opens to a page with your name on it.',cast:[{name:'Aarav',role:'The quiet archivist',voice:'observant and guarded'},{name:'Mira',role:'A curious journalist',voice:'bold and quick-witted'}]},
@@ -96,17 +111,17 @@ function App(){
    sh('section',{className:'s-create-banner'},sh('div',null,sh('p',{className:'s-eyebrow'},'YOUR IMAGINATION, YOUR RULES'),sh('h2',null,t('Create a world of your own')),sh('p',null,t('Invent a character and set the opening scene.') )),sh('button',{className:'s-primary',onClick:()=>setPage('create')},t('Create a story')))
   ):null,
   page==='story'&&story?sh('main',{className:'s-chat-page'},
-   sh('button',{className:'s-back',onClick:()=>setPage('discover')},'← All stories'),
+   sh('button',{className:'s-back',onClick:()=>setPage('discover')},t('← All stories')),
    sh('div',{className:'s-story-heading'},sh('p',{className:'s-eyebrow'},story.genre+' · INTERACTIVE STORY'),sh('h1',null,story.title),sh('p',null,story.intro),sh('button',{className:'s-save',onClick:save},db.saved.includes(active)?'★ Saved':'☆ Save story')),
    sh('div',{className:'s-character-select'},sh('span',null,t('Talk to')),(story.cast||[]).map(c=>sh('button',{key:c.name,className:character===c.name?'selected':'',onClick:()=>setCharacter(c.name)},c.name))),
-   sh('div',{className:'s-chat-log'},session.map((m,i)=>sh('div',{key:i,className:'s-message '+(m.role==='user'?'mine':'theirs')},sh('small',null,m.role==='user'?'YOU':character.toUpperCase()),sh('p',null,m.text))),
+   sh('div',{className:'s-chat-log'},session.map((m,i)=>sh('div',{key:i,className:'s-message '+(m.role==='user'?'mine':'theirs')},sh('small',null,m.role==='user'?t('YOU'):character.toUpperCase()),sh('p',null,m.text))),
     !session.length?sh('div',{className:'s-opening'},sh('span',null,t('THE STORY BEGINS')),sh('p',null,story.intro),sh('p',null,t('What do you do? You can write anything, or choose a suggestion below.'))):null),
    sh('div',{className:'s-suggestions'},[t('Ask what happens next'),t('Look for a hidden clue'),'Talk to '+character].map(x=>sh('button',{key:x,onClick:()=>send(x),disabled:busy},x))),
    sh('form',{className:'s-composer',onSubmit:e=>{e.preventDefault();send(draft)}},sh('textarea',{value:draft,onChange:e=>setDraft(e.target.value),placeholder:t('Write what you say or do…'),rows:2,maxLength:1200}),sh('button',{className:'s-primary',disabled:busy||!draft.trim()},busy?t('Thinking…'):t('Send  ↑'))),
    notice?sh('p',{className:'s-notice'},notice):null,
    sh('p',{className:'s-disclaimer'},t('Fictional AI storytelling. AI replies may be inaccurate; keep personal information private.'))
   ):null,
-  page==='create'?sh('main',{className:'s-create-page'},sh('button',{className:'s-back',onClick:()=>setPage('discover')},'← Back'),sh('p',{className:'s-eyebrow'},t('STORY STUDIO')),sh('h1',null,t('Build your world')),sh('p',null,t('Create an original setting and one character to begin.')),sh('form',{className:'s-create-form',onSubmit:e=>{e.preventDefault();create()}},field(t('Story title'),'title',t('The name of your story')),sh('label',{className:'s-field'},t('Genre'),sh('select',{value:creator.genre,onChange:e=>setCreator(v=>({...v,genre:e.target.value}))},genres.filter(g=>g!=='All').map(g=>sh('option',{key:g},g)))),sh('label',{className:'s-field'},t('Opening scene'),sh('textarea',{value:creator.intro,placeholder:t('Set the scene…'),rows:4,onChange:e=>setCreator(v=>({...v,intro:e.target.value}))})),field(t('Main character name'),'character',t('Character name')),field(t('Personality'),'personality',t('How do they speak and behave?')),sh('button',{className:'s-primary'},t('Create and enter story')))):null,
+  page==='create'?sh('main',{className:'s-create-page'},sh('button',{className:'s-back',onClick:()=>setPage('discover')},t('← Back')),sh('p',{className:'s-eyebrow'},t('STORY STUDIO')),sh('h1',null,t('Build your world')),sh('p',null,t('Create an original setting and one character to begin.')),sh('form',{className:'s-create-form',onSubmit:e=>{e.preventDefault();create()}},field(t('Story title'),'title',t('The name of your story')),sh('label',{className:'s-field'},t('Genre'),sh('select',{value:creator.genre,onChange:e=>setCreator(v=>({...v,genre:e.target.value}))},genres.filter(g=>g!=='All').map(g=>sh('option',{key:g,value:g},t(g))))),sh('label',{className:'s-field'},t('Opening scene'),sh('textarea',{value:creator.intro,placeholder:t('Set the scene…'),rows:4,onChange:e=>setCreator(v=>({...v,intro:e.target.value}))})),field(t('Main character name'),'character',t('Character name')),field(t('Personality'),'personality',t('How do they speak and behave?')),sh('button',{className:'s-primary'},t('Create and enter story')))):null,
   page==='library'?sh('main',{className:'s-library'},sh('p',{className:'s-eyebrow'},t('YOUR SAVORA')),sh('h1',null,t('Your library')),sh('h2',null,t('Account')),sh(Account),sh('h2',null,t('Saved stories')),db.stories.filter(s=>db.saved.includes(s.id)).map(s=>sh('button',{className:'s-library-row',key:s.id,onClick:()=>start(s)},s.title+'  →')),sh('h2',null,t('Continue your stories')),db.stories.filter(s=>db.sessions[s.id]?.length).map(s=>sh('button',{className:'s-library-row',key:s.id,onClick:()=>start(s)},s.title+'  →')),!db.saved.length&&!Object.keys(db.sessions).length?sh('p',null,t('Your saved and active stories will appear here.')):null):null,
   sh('nav',{className:'s-nav'},[['discover',t('Discover'),'⌂'],['library',t('My stories'),'▤'],['create',t('Create'),'＋']].map(([id,label,icon])=>sh('button',{key:id,className:page===id?'active':'',onClick:()=>setPage(id)},sh('b',null,icon),t(label))))
  );
