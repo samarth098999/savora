@@ -31,11 +31,16 @@ function Admin(){
     setData({dramas,cats,eps});
   };
   useEffect(()=>{(async()=>{
-    const {data:{user}}=await sb.auth.getUser();
-    const row=user && await must(sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle());
-    if(row) await load();
+    const {data:{user},error:userError}=await sb.auth.getUser();
+    if(userError) throw userError;
+    if(!user){setOk(false);setMsg('Please log in with your SAVORA admin account.');return;}
+    const {data:row,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
+    if(adminError) throw adminError;
     setOk(!!row);
-  })().catch(e=>{setOk(false);setMsg(e.message);});},[]);
+    if(!row){setMsg('This account does not have admin access.');return;}
+    try{await load();}
+    catch(e){setMsg('Admin access verified, but dashboard data could not load: '+(e.message||'Please retry.'));}
+  })().catch(e=>{setOk(false);setMsg(e.message||'Could not verify admin access.');});},[]);
   const run=async(fn,done='Saved.')=>{ setBusy(true); setMsg('Working…');
     try { await fn(); await load(); setMsg(done); } catch(e){ setMsg(e.message); await load().catch(()=>{}); } setBusy(false); };
   if(ok===null) return h('p',{className:'pad'},'Checking access…');
