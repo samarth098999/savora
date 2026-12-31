@@ -101,18 +101,18 @@ function App(){
  const session=story?(db.sessions[story.id]||[]):[];
  const updateSession=items=>setDb(old=>({...old,sessions:{...old.sessions,[active]:items}}));
  const start=s=>{setActive(s.id);setCharacter(s.cast?.[0]?.name||'');setPage('story');setNotice('')};
- const send=async text=>{const line=text.trim();if(!line||busy||!story)return;const who=character||story.cast?.[0]?.name||'Guide';const next=[...session,{role:'user',text:line},{role:'assistant',text:'…',pending:true}];updateSession(next);setDraft('');setBusy(true);setNotice('');
+ const send=async text=>{const line=text.trim();if(!line||busy||!story)return;const who=character||story.cast?.[0]?.name||'Guide';const next=[...session,{role:'user',text:line,character:who},{role:'assistant',text:'…',character:who,pending:true}];updateSession(next);setDraft('');setBusy(true);setNotice('');
    try{
     const {data,error}=await sb.functions.invoke('story-chat',{body:{language,story:{title:story.title,genre:story.genre,intro:story.intro},cast:story.cast||[],character:who,history:session.slice(-16).map(m=>({role:m.role,content:m.text})),message:line}});
     if(error)throw error;
     if(!data?.reply)throw new Error('The story service returned no reply.');
-    updateSession([...next.slice(0,-1),{role:'assistant',text:data.reply}]);
+    updateSession([...next.slice(0,-1),{role:'assistant',text:data.reply,character:who}]);
     if(data.wallet)setWallet(data.wallet);
     if(data.mode==='preview')setNotice(data.notice||'Free preview mode: the live AI provider is not connected yet.');
    }catch(e){
     let msg=e?.message||'The AI story service is temporarily unavailable.';
     try{const detail=await e.context.json();msg=detail.error||msg}catch{}
-    updateSession([...next.slice(0,-1),{role:'assistant',text:msg}]);
+    updateSession([...next.slice(0,-1),{role:'assistant',text:msg,character:who}]);
     setNotice(msg);
    }finally{setBusy(false)}
  };
@@ -137,7 +137,7 @@ function App(){
    sh('button',{className:'s-back',onClick:()=>setPage('discover')},t('← All stories')),
    sh('div',{className:'s-story-heading'},sh('p',{className:'s-eyebrow'},story.genre+' · INTERACTIVE STORY'),sh('h1',null,story.title),sh('p',null,story.intro),sh('button',{className:'s-save',onClick:save},db.saved.includes(active)?'★ Saved':'☆ Save story')),
    sh('div',{className:'s-character-select'},sh('span',null,t('Talk to')),(story.cast||[]).map(c=>sh('button',{key:c.name,className:character===c.name?'selected':'',onClick:()=>setCharacter(c.name)},c.name))),
-   sh('div',{className:'s-chat-log'},session.map((m,i)=>sh('div',{key:i,className:'s-message '+(m.role==='user'?'mine':'theirs')},sh('small',null,m.role==='user'?t('YOU'):character.toUpperCase()),sh('p',null,m.text))),
+   sh('div',{className:'s-chat-log'},session.map((m,i)=>sh('div',{key:i,className:'s-message '+(m.role==='user'?'mine':'theirs')},sh('small',null,m.role==='user'?t('YOU'):(m.character||character).toUpperCase()),sh('p',null,m.text))),
     !session.length?sh('div',{className:'s-opening'},sh('span',null,t('THE STORY BEGINS')),sh('p',null,story.intro),sh('p',null,t('What do you do? You can write anything, or choose a suggestion below.'))):null),
    sh('div',{className:'s-suggestions'},[t('Ask what happens next'),t('Look for a hidden clue'),'Talk to '+character].map(x=>sh('button',{key:x,onClick:()=>send(x),disabled:busy},x))),
    sh('form',{className:'s-composer',onSubmit:e=>{e.preventDefault();send(draft)}},sh('textarea',{value:draft,onChange:e=>setDraft(e.target.value),placeholder:t('Write what you say or do…'),rows:2,maxLength:1200}),sh('button',{className:'s-primary',disabled:busy||!draft.trim()},busy?t('Thinking…'):t('Send  ↑'))),
