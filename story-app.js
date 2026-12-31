@@ -70,7 +70,7 @@ Object.assign(UI_TEXT,{
   "Your wallet": { Hindi: "आपका वॉलेट", Hinglish: "Aapka wallet" },
   "SAVORA COINS": { Hindi: "SAVORA कॉइन्स", Hinglish: "SAVORA Coins" },
   "SAVORA ORIGINALS": { Hindi: "SAVORA ओरिजिनल्स", Hinglish: "SAVORA Originals" },
-  "Short dramas.\\nYour choices.": { Hindi: "छोटी कहानियाँ।\\nआपके फैसले।", Hinglish: "Short dramas.\\nAapke faisle." },
+  "AI stories.\\nYour choices.": { Hindi: "छोटी कहानियाँ।\\nआपके फैसले।", Hinglish: "AI stories.\\nAapke faisle." },
   "Enter a story, meet its characters and decide what happens next.": { Hindi: "कहानी में जाएँ, किरदारों से मिलें और तय करें कि आगे क्या होगा।", Hinglish: "Story mein jaayein, characters se milein aur decide karein aage kya hoga." }
 });
 const LANGUAGES=[{id:'English',label:'English'},{id:'Hindi',label:'हिन्दी'},{id:'Hinglish',label:'Hinglish'}];
