@@ -377,3 +377,14 @@ body{background:#090910;color:var(--s-text);font-size:15px}
  .s-create-form{padding:14px;border-radius:17px}
 }
 @media(max-width:360px){.s-cards{grid-template-columns:1fr}.s-art-card .s-cover{height:260px}.s-language-picker select{max-width:78px}.s-global-wallet{padding:7px 8px}}
+
+
+/* Illustrated story scenes */
+.s-story-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 18px}
+.s-story-scenes img{display:block;width:100%;height:132px;object-fit:cover;border-radius:13px;border:1px solid #ffffff20;background:#211d2a}
+.s-art-card .s-cover{height:230px;position:relative;overflow:hidden}
+.s-art-card .s-art-title b{font:700 20px/1.12 'Playfair Display',serif;display:block;text-shadow:0 2px 12px #000}
+.s-art-card .s-art-title small{display:block;font-size:11px;color:#f4eaf2;margin-top:5px;text-shadow:0 1px 8px #000}
+.s-card-copy{min-height:42px}
+@media(max-width:420px){.s-art-card .s-cover{height:205px}.s-story-scenes img{height:105px}}
+@media(min-width:600px){.s-story-scenes img{height:180px}}
