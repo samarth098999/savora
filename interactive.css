@@ -33,3 +33,36 @@
 .s-wallet-history-row .negative{color:#e5a8a8}
 .s-wallet-refresh{margin-top:14px;border:1px solid var(--s-line);border-radius:20px;padding:9px 14px;color:var(--s-muted)}
 @media(max-width:390px){.s-top{padding:9px 11px;gap:7px}.s-logo{font-size:18px;letter-spacing:2px}.s-coin-pill{padding:7px 9px;font-size:11px}.s-avatar{width:34px;height:34px}.s-pack-grid{grid-template-columns:1fr 1fr}}
+
+
+/* Admin, account and form controls */
+.pad{padding:14px 16px}
+.dim{color:var(--s-muted)}
+.admin,.s-admin-page{padding:8px 0 28px}
+.admin h2,.s-admin-page h2{font:700 24px 'Playfair Display',serif;margin:22px 16px 12px}
+.admin h3,.s-admin-page h3{font-weight:700;margin:10px 0}
+.admin .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px 16px}
+.admin .stats>div{min-width:0;padding:12px;border:1px solid var(--s-line);border-radius:12px;background:var(--s-panel)}
+.admin .stats b,.admin .stats span{display:block}
+.admin .stats b{font-size:20px}
+.admin .stats span{font-size:11px;color:var(--s-muted)}
+.admin .ep{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 16px;border:0;border-bottom:1px solid var(--s-line);background:transparent;text-align:left}
+.admin .ep>span{min-width:0}
+.admin .btn,.s-admin-page .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:5px 6px 5px 0;padding:9px 14px;border:1px solid var(--s-line);border-radius:9px;background:var(--s-panel2);color:var(--s-text);font-weight:700}
+.admin .btn:not(.ghost),.s-admin-page .btn:not(.ghost){background:linear-gradient(100deg,#dba9c3,#b982a8);border-color:transparent;color:#201421}
+.admin button:disabled{opacity:.5;cursor:not-allowed}
+.admin .field{display:block;margin:12px 0;color:var(--s-muted);font-size:12px}
+.admin .field input,.admin .field textarea,.admin .field select,.admin input[type=text],.admin input[type=number],.admin input[type=email],.admin input[type=password],.s-admin-page input{display:block;width:100%;min-height:44px;margin-top:6px;padding:11px 12px;border:1px solid var(--s-line);border-radius:10px;background:var(--s-panel);color:var(--s-text);font:inherit}
+.admin .field textarea{min-height:100px;resize:vertical}
+.admin input[type=checkbox]{width:20px;height:20px;accent-color:#d9a4bf}
+.admin .file-pick-area{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 10px;border:1px solid var(--s-line);border-radius:10px;background:var(--s-panel);overflow:hidden}
+.admin .file-pick-button{flex:none;padding:8px 12px;border-radius:7px;background:#704b68;color:#fff;font-weight:700}
+.admin .file-pick-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--s-muted);font-size:12px}
+.admin .file-pick-area input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.admin .toast,.admin [role=status]{margin:12px 16px;padding:11px 12px;border:1px solid var(--s-line);border-radius:10px;background:var(--s-panel);color:var(--s-muted);overflow-wrap:anywhere}
+.admin-billing{margin:24px 16px 0;padding-top:12px;border-top:1px solid var(--s-line)}
+.admin-billing .stats{padding:8px 0}
+.admin-billing form{padding:12px 0}
+.admin-billing .ep{padding:10px 0}
+.admin .chip{display:inline-block;padding:4px 9px;border-radius:20px;background:#2a1c2c;color:#f6d7e7;font-size:11px}
+@media(min-width:600px){.admin .stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
