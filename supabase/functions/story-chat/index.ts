@@ -133,9 +133,14 @@ Deno.serve(async (req) => {
     if (typeof reply !== "string" || !reply.trim()) {
       return json({ error: "The AI returned an empty reply. Please try again." }, 502);
     }
+    // Enforce Devanagari when Hindi is selected; never silently show Hinglish.
+    const devanagariCount = (reply.match(/[\u0900-\u097F]/g) || []).length;
+    const latinCount = (reply.match(/[A-Za-z]/g) || []).length;
+    const hindiScriptFailed = language === "Hindi" && devanagariCount < 25 && latinCount > Math.max(8, devanagariCount * 0.35);
+    const finalReply = hindiScriptFailed ? freePreviewReply("Hindi", story, character, message.trim()) : reply.trim();
     const charged = await chargeForReply();
     if (charged.error) return json({ error: charged.error }, 402);
-    return json({ reply: reply.trim(), mode: "ai", provider: "gemini", wallet: charged.wallet });
+    return json({ reply: finalReply, mode: hindiScriptFailed ? "preview" : "ai", provider: hindiScriptFailed ? undefined : "gemini", wallet: charged.wallet, ...(hindiScriptFailed ? { notice: "The AI reply did not follow Hindi script, so a Hindi-script fallback was used." } : {}) });
   }
 
   if (openaiKey) {
@@ -161,9 +166,13 @@ Deno.serve(async (req) => {
     if (typeof reply !== "string" || !reply.trim()) {
       return json({ error: "The AI returned an empty reply. Please try again." }, 502);
     }
+    const devanagariCount = (reply.match(/[\u0900-\u097F]/g) || []).length;
+    const latinCount = (reply.match(/[A-Za-z]/g) || []).length;
+    const hindiScriptFailed = language === "Hindi" && devanagariCount < 25 && latinCount > Math.max(8, devanagariCount * 0.35);
+    const finalReply = hindiScriptFailed ? freePreviewReply("Hindi", story, character, message.trim()) : reply.trim();
     const charged = await chargeForReply();
     if (charged.error) return json({ error: charged.error }, 402);
-    return json({ reply: reply.trim(), mode: "ai", provider: "openai", wallet: charged.wallet });
+    return json({ reply: finalReply, mode: hindiScriptFailed ? "preview" : "ai", provider: hindiScriptFailed ? undefined : "openai", wallet: charged.wallet, ...(hindiScriptFailed ? { notice: "The AI reply did not follow Hindi script, so a Hindi-script fallback was used." } : {}) });
   }
 
   const previewReply = freePreviewReply(language, story, character, message.trim());
