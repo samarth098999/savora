@@ -103,7 +103,7 @@ function App(){
  const start=s=>{setActive(s.id);setCharacter(s.cast?.[0]?.name||'');setPage('story');setNotice('')};
  const send=async text=>{const line=text.trim();if(!line||busy||!story)return;const who=character||story.cast?.[0]?.name||'Guide';const next=[...session,{role:'user',text:line,character:who},{role:'assistant',text:'…',character:who,pending:true}];updateSession(next);setDraft('');setBusy(true);setNotice('');
    try{
-    const {data,error}=await sb.functions.invoke('story-chat',{body:{language,story:{title:story.title,genre:story.genre,intro:story.intro},cast:story.cast||[],character:who,history:session.slice(-16).map(m=>({role:m.role,content:m.text})),message:line}});
+    const {data,error}=await sb.functions.invoke('story-chat',{body:{language,story:{title:story.title,genre:story.genre,intro:story.intro},cast:story.cast||[],character:who,history:session.slice(-30).map(m=>({role:m.role,content:m.text})),message:line}});
     if(error)throw error;
     if(!data?.reply)throw new Error('The story service returned no reply.');
     updateSession([...next.slice(0,-1),{role:'assistant',text:data.reply,character:who}]);
