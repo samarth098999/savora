@@ -80,14 +80,8 @@ Deno.serve(async (req) => {
     .filter((m: any) => ["user", "assistant"].includes(m.role) && typeof m.content === "string")
     .map((m: any) => ({ role: m.role, content: m.content.slice(0, 1800) }));
 
-  const apiKey = Deno.env.get("OPENAI_API_KEY");
-  if (!apiKey) {
-    return json({
-      reply: freePreviewReply(language, story, character, message.trim()),
-      mode: "preview",
-      notice: "Free preview mode: a live AI provider is not connected, so replies use SAVORA's built-in story preview engine.",
-    });
-  }
+  const geminiKey = Deno.env.get("GEMINI_API_KEY");
+  const openaiKey = Deno.env.get("OPENAI_API_KEY");
 
   const system = "You are the narrative engine for SAVORA, an interactive fiction app. Continue the fictional story in response to the user's latest action. Write entirely in " +
     (language === "Hindi" ? "Hindi using Devanagari script" : language === "Hinglish" ? "natural Hindi written in the Latin alphabet (Hinglish)" : "English") +
@@ -95,25 +89,72 @@ Deno.serve(async (req) => {
     story.title + " (" + story.genre + "). Opening: " + story.intro + ". Cast: " + JSON.stringify(cast).slice(0, 3000) +
     ". The user is interacting with: " + String(character || "").slice(0, 80) + ".";
 
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "gpt-4.1-mini",
-      temperature: 0.85,
-      max_tokens: 280,
-      messages: [{ role: "system", content: system }, ...safeHistory, { role: "user", content: message.trim() }],
-    }),
-  });
+  if (geminiKey) {
+    const contents = [
+      ...safeHistory.map((m: any) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }],
+      })),
+      { role: "user", parts: [{ text: message.trim() }] },
+    ];
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      {
+        method: "POST",
+        headers: { "x-goog-api-key": geminiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents,
+          generationConfig: { temperature: 0.85, maxOutputTokens: 500 },
+        }),
+      },
+    );
 
-  if (!response.ok) {
-    const detail = await response.text();
-    console.error("AI provider request failed", response.status, detail.slice(0, 300));
-    return json({ error: "The AI story service is temporarily unavailable. Please try again later." }, 502);
+    if (!response.ok) {
+      const detail = await response.text();
+      console.error("Gemini request failed", response.status, detail.slice(0, 300));
+      return json({ error: "SAVORA's AI provider could not answer right now. Please try again later." }, 502);
+    }
+
+    const result = await response.json();
+    const reply = result.candidates?.[0]?.content?.parts
+      ?.map((part: any) => typeof part.text === "string" ? part.text : "")
+      .join("");
+    if (typeof reply !== "string" || !reply.trim()) {
+      return json({ error: "The AI returned an empty reply. Please try again." }, 502);
+    }
+    return json({ reply: reply.trim(), mode: "ai", provider: "gemini" });
   }
 
-  const result = await response.json();
-  const reply = result.choices?.[0]?.message?.content;
-  if (typeof reply !== "string" || !reply.trim()) return json({ error: "The AI returned an empty reply." }, 502);
-  return json({ reply: reply.trim(), mode: "ai" });
+  if (openaiKey) {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + openaiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4.1-mini",
+        temperature: 0.85,
+        max_tokens: 280,
+        messages: [{ role: "system", content: system }, ...safeHistory, { role: "user", content: message.trim() }],
+      }),
+    });
+
+    if (!response.ok) {
+      const detail = await response.text();
+      console.error("OpenAI request failed", response.status, detail.slice(0, 300));
+      return json({ error: "SAVORA's AI provider could not answer right now. Please try again later." }, 502);
+    }
+
+    const result = await response.json();
+    const reply = result.choices?.[0]?.message?.content;
+    if (typeof reply !== "string" || !reply.trim()) {
+      return json({ error: "The AI returned an empty reply. Please try again." }, 502);
+    }
+    return json({ reply: reply.trim(), mode: "ai", provider: "openai" });
+  }
+
+  return json({
+    reply: freePreviewReply(language, story, character, message.trim()),
+    mode: "preview",
+    notice: "Preview mode: add GEMINI_API_KEY in Supabase Edge Function secrets to enable live AI story replies.",
+  });
 });
