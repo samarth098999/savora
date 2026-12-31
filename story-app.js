@@ -101,18 +101,18 @@ function App(){
  const session=story?(db.sessions[story.id]||[]):[];
  const updateSession=items=>setDb(old=>({...old,sessions:{...old.sessions,[active]:items}}));
  const start=s=>{setActive(s.id);setCharacter(s.cast?.[0]?.name||'');setPage('story');setNotice('')};
- const send=async text=>{const line=text.trim();if(!line||busy||!story)return;const who=character||story.cast?.[0]?.name||'Guide';const next=[...session,{role:'user',text:line,character:who},{role:'assistant',text:'…',character:who,pending:true}];updateSession(next);setDraft('');setBusy(true);setNotice('');
+ const send=async text=>{const line=text.trim();if(!line||busy||!story)return;const who=character||story.cast?.[0]?.name||'Guide';const sentAt=Date.now();const next=[...session,{role:'user',text:line,character:who,at:sentAt},{role:'assistant',text:'…',character:who,pending:true,at:sentAt}];updateSession(next);setDraft('');setBusy(true);setNotice('');
    try{
     const {data,error}=await sb.functions.invoke('story-chat',{body:{language,story:{title:story.title,genre:story.genre,intro:story.intro},cast:story.cast||[],character:who,history:session.slice(-30).map(m=>({role:m.role,content:m.text})),message:line}});
     if(error)throw error;
     if(!data?.reply)throw new Error('The story service returned no reply.');
-    updateSession([...next.slice(0,-1),{role:'assistant',text:data.reply,character:who}]);
+    updateSession([...next.slice(0,-1),{role:'assistant',text:data.reply,character:who,at:Date.now()}]);
     if(data.wallet)setWallet(data.wallet);
     if(data.mode==='preview')setNotice(data.notice||'Free preview mode: the live AI provider is not connected yet.');
    }catch(e){
     let msg=e?.message||'The AI story service is temporarily unavailable.';
     try{const detail=await e.context.json();msg=detail.error||msg}catch{}
-    updateSession([...next.slice(0,-1),{role:'assistant',text:msg,character:who}]);
+    updateSession([...next.slice(0,-1),{role:'assistant',text:msg,character:who,at:Date.now()}]);
     setNotice(msg);
    }finally{setBusy(false)}
  };
