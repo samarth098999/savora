@@ -52,7 +52,7 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/savora-release.keystore
           python3 - <<'PY'
           from pathlib import Path
-import re
+          import re
           p = Path("app/build.gradle")
           s = p.read_text()
           marker = "android {"
