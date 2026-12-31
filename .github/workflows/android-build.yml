@@ -34,6 +34,10 @@ jobs:
       - name: Build web assets
         run: |
           npm run build:web
+          node --check auth.js
+          node --check billing.js
+          node --check admin.js
+          node --check story-app.js
           test -s www/index.html
           test -s www/privacy.html
           test -s www/terms.html
