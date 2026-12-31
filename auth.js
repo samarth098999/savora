@@ -27,6 +27,22 @@ function Account(){
     catch { setMsg('Network problem. Please try again.'); return false; }
     finally { setBusy(false); } };
   const short=()=>password.length<8 && (setMsg('Use a password of at least 8 characters.'),true);
+  const deleteAccount=async()=>{
+    const confirmed=window.confirm('Permanently delete your SAVORA account and linked account data? This cannot be undone.');
+    if(!confirmed) return;
+    setBusy(true); setMsg('Deleting your account…');
+    try {
+      const {data,error}=await sb.functions.invoke('delete-account',{body:{confirm:'DELETE_MY_ACCOUNT'}});
+      if(error) throw error;
+      if(!data?.success) throw new Error(data?.error||'Account deletion could not be confirmed.');
+      await sb.auth.signOut({scope:'local'});
+      localStorage.removeItem('savora-interactive-v1');
+      localStorage.removeItem('savora-language-v1');
+      location.href='/delete-account.html?status=deleted';
+    } catch(e) {
+      setMsg(e?.message||'Could not delete your account. Please try again.');
+    } finally { setBusy(false); }
+  };
   const submit=async e=>{ e.preventDefault();
     if(mode==='forgot') return act(()=>sb.auth.resetPasswordForEmail(email,{redirectTo:SITE}),'If that email has an account, a reset link is on its way.');
     if(short()) return;
@@ -45,7 +61,7 @@ function Account(){
     h('input',{type:'text',value:name,maxLength:40,placeholder:'Display name','aria-label':'Display name',onChange:e=>setName(e.target.value)}),
     admin && button('Admin dashboard',()=>{location.hash='admin';},'btn'),
     button('Save name',()=>act(()=>sb.from('profiles').update({display_name:name.trim()}).eq('id',user.id),'Name saved.')),
-    button('Delete account',()=>{location.href='/delete-account.html';},'btn ghost'),
+    button('Delete account',deleteAccount,'btn ghost'),
     h('div',{className:'auth-legal-links',style:{marginTop:18,paddingTop:16,borderTop:'1px solid rgba(255,255,255,.12)',display:'flex',gap:12,flexWrap:'wrap',justifyContent:'center',fontSize:13}},
       h('a',{href:'/privacy.html'},'Privacy Policy'),
       h('a',{href:'/terms.html'},'Terms & Conditions'),
