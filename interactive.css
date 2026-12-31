@@ -388,3 +388,28 @@ body{background:#090910;color:var(--s-text);font-size:15px}
 .s-card-copy{min-height:42px}
 @media(max-width:420px){.s-art-card .s-cover{height:205px}.s-story-scenes img{height:105px}}
 @media(min-width:600px){.s-story-scenes img{height:180px}}
+
+
+/* SAVORA cinematic authentication */
+.auth-shell{min-height:100svh;width:100%;display:grid;place-items:center;padding:34px 18px 50px;background:radial-gradient(ellipse at 18% 12%,#56334c66,transparent 38%),radial-gradient(ellipse at 90% 82%,#342b5a55,transparent 40%),linear-gradient(145deg,#09080e,#15101b 55%,#09080e)}
+.auth-card{width:min(100%,430px);padding:30px 25px 26px;border:1px solid #ffffff1c;border-radius:25px;background:linear-gradient(155deg,#211927f2,#14111bf5 70%);box-shadow:0 24px 90px #0009,0 0 50px #d9a4bf0c;backdrop-filter:blur(18px)}
+.auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:36px}
+.auth-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#f0c5d9,#a86e98);color:#241522;font:800 27px 'Playfair Display',serif;box-shadow:0 7px 25px #d9a4bf33}
+.auth-brand div{display:grid;gap:1px}.auth-brand b{font:800 19px 'Playfair Display',serif;letter-spacing:3px;color:#f4dce8}.auth-brand small{font-size:9px;letter-spacing:3px;color:#b9a7bc}
+.auth-heading{margin-bottom:25px}.auth-kicker{font-size:10px!important;letter-spacing:2.2px!important;font-weight:700;color:#d9a4bf!important;margin:0 0 9px!important}
+.auth-heading h1{font:700 clamp(30px,8vw,39px)/1.12 'Playfair Display',serif;margin:0 0 9px;color:#fff}
+.auth-heading>p:last-child{font-size:13px;color:#b9adbf;margin:0;line-height:1.6}
+.auth-form{display:grid;gap:10px}.auth-form input[type=email],.auth-form input[type=password],.auth-form input[type=text]{width:100%;height:52px;padding:0 15px;border-radius:12px;border:1px solid #ffffff20;background:#0e0c14;color:#fff;font:14px 'DM Sans',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+.auth-form input:focus{border-color:#d9a4bf;box-shadow:0 0 0 3px #d9a4bf20}.auth-form input::placeholder{color:#827789}
+.auth-form button{width:100%;min-height:49px;border-radius:12px;margin:2px 0 0;font-size:13px;font-weight:700}
+.auth-form button.btn:not(.ghost):not(.text-btn){background:linear-gradient(100deg,#edc4d8,#b982a8);color:#241522!important;border:0;box-shadow:0 8px 22px #c28eae22}
+.auth-form button.ghost{background:#ffffff08;border:1px solid #ffffff18;color:#e8dce9}
+.auth-form button.text-btn{min-height:38px;border:0;background:transparent;color:#d9a4bf;font-weight:600}
+.auth-form button:disabled{opacity:.55}.auth-form [role=status]{overflow-wrap:anywhere;margin:8px 0 0;padding:11px 12px;border:1px solid #d9a4bf35;border-radius:10px;background:#d9a4bf0d;color:#e8ccdc;font-size:12px}
+.auth-password-wrap{position:relative}.auth-password-wrap input{padding-right:65px!important}.auth-password-wrap .auth-show-password{position:absolute;right:9px;top:6px;width:auto;min-height:38px;padding:5px 9px;border:0;background:transparent;color:#d9a4bf;font-size:11px}
+.auth-account{display:grid;gap:12px}.auth-account .auth-heading{margin-bottom:8px}.auth-account>p{color:#eee}
+.auth-account input[type=text]{width:100%;height:50px;padding:0 14px;border:1px solid #ffffff20;border-radius:11px;background:#0e0c14;color:#fff}
+.auth-account .btn{min-height:46px;border-radius:11px;margin:7px 7px 0 0;padding:10px 15px;background:linear-gradient(100deg,#edc4d8,#b982a8);color:#241522;font-weight:700}
+.auth-account .btn.ghost{background:#ffffff0a;color:#eee;border:1px solid #ffffff20}
+@media(max-width:380px){.auth-card{padding:25px 19px;border-radius:20px}.auth-brand{margin-bottom:29px}}
+@media(prefers-reduced-motion:reduce){.auth-form input{transition:none}}
