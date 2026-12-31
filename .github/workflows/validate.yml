@@ -21,6 +21,7 @@ jobs:
           node --check billing.js
           node --check admin.js
           node --check app.js
+          node --check story-app.js
   edge-functions:
     runs-on: ubuntu-latest
     steps:
@@ -32,3 +33,4 @@ jobs:
         run: |
           deno check supabase/functions/create-razorpay-order/index.ts
           deno check supabase/functions/razorpay-webhook/index.ts
+          deno check supabase/functions/story-chat/index.ts
