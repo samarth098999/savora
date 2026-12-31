@@ -66,3 +66,15 @@
 .admin-billing .ep{padding:10px 0}
 .admin .chip{display:inline-block;padding:4px 9px;border-radius:20px;background:#2a1c2c;color:#f6d7e7;font-size:11px}
 @media(min-width:600px){.admin .stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.s-admin-page{padding:18px 16px 34px}
+.s-admin-heading{padding:22px 18px;border:1px solid #76516e66;border-radius:18px;background:linear-gradient(135deg,#302238,#17141f)}
+.s-admin-page .s-admin-heading h1{font:700 clamp(30px,7vw,42px)/1.12 'Playfair Display',serif;margin:0 0 8px}
+.s-admin-description{color:var(--s-muted);margin:0;font-size:13px}
+.s-admin-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 22px}
+.s-admin-overview>div{min-width:0;padding:12px 9px;border:1px solid var(--s-line);border-radius:12px;background:var(--s-panel);display:grid;gap:5px}
+.s-admin-overview span{font-size:9px;letter-spacing:1px;color:var(--s-muted)}
+.s-admin-overview b{font-size:12px;overflow-wrap:anywhere}
+.s-admin-page>.admin-billing{margin:20px 0 0;padding-top:12px}
+.s-admin-page>.admin-billing h2{margin:14px 0}
+@media(max-width:390px){.s-admin-overview{grid-template-columns:1fr}.s-admin-overview>div{grid-template-columns:1fr 1fr;align-items:center}}
