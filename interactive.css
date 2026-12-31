@@ -78,3 +78,42 @@
 .s-admin-page>.admin-billing{margin:20px 0 0;padding-top:12px}
 .s-admin-page>.admin-billing h2{margin:14px 0}
 @media(max-width:390px){.s-admin-overview{grid-template-columns:1fr}.s-admin-overview>div{grid-template-columns:1fr 1fr;align-items:center}}
+
+/* SAVORA AI Stories admin workspace */
+.sav-admin{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.sav-admin-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:22px 18px;border:1px solid #76516e66;border-radius:18px;background:linear-gradient(135deg,#302238,#17141f)}
+.sav-admin-header h1{font:700 clamp(30px,7vw,42px)/1.12 'Playfair Display',serif;margin:0 0 8px}
+.sav-admin-header p:not(.s-eyebrow){color:var(--s-muted);font-size:13px;margin:0}
+.sav-admin-tabs{display:flex;gap:7px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.sav-admin-tabs button,.sav-admin-filters button{white-space:nowrap;border:1px solid var(--s-line);background:var(--s-panel);color:var(--s-text);border-radius:999px;padding:9px 13px;font-size:12px}
+.sav-admin-tabs button.active,.sav-admin-filters button.active{background:#754d70;color:#fff;border-color:#a77aa0}
+.sav-admin-content{display:grid;gap:14px}
+.sav-admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sav-admin-metric{min-width:0;border:1px solid var(--s-line);background:var(--s-panel);border-radius:14px;padding:14px;display:grid;gap:7px}
+.sav-admin-metric span,.sav-admin-metric small{font-size:11px;color:var(--s-muted)}
+.sav-admin-metric b{font-size:24px;font-variant-numeric:tabular-nums}
+.sav-admin-panel,.sav-admin-story,.sav-admin-user{border:1px solid var(--s-line);background:var(--s-panel);border-radius:14px;padding:15px}
+.sav-admin-panel h2,.sav-admin-section-title h2{margin:0 0 7px}
+.sav-admin-panel p,.sav-admin-section-title p{color:var(--s-muted);font-size:13px;margin:0 0 12px}
+.sav-admin-section-title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sav-admin-section-title>span{font-size:12px;color:var(--s-muted);white-space:nowrap}
+.sav-admin-search{width:100%;border:1px solid var(--s-line);background:var(--s-panel);color:var(--s-text);border-radius:12px;padding:12px;font:inherit}
+.sav-admin-filters,.sav-admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sav-admin-story{display:grid;gap:10px}
+.sav-admin-story-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sav-admin-story-head>div:first-child{display:grid;gap:5px}
+.sav-admin-story-head>div:first-child span,.sav-admin-story>small{font-size:11px;color:var(--s-muted)}
+.sav-admin-status{font-size:10px;text-transform:uppercase;letter-spacing:.7px;border-radius:999px;padding:5px 8px;background:#5552;color:var(--s-muted)}
+.sav-admin-status.published{background:#276b4930;color:#65c995}
+.sav-admin-status.draft{background:#9b742a30;color:#d7ad5b}
+.sav-admin-status.archived{background:#77777725;color:#aaa}
+.sav-admin-story>p{font-size:13px;color:var(--s-muted);margin:0}
+.sav-admin-preview{padding:12px;border-radius:10px;background:#0002;font-size:13px}
+.sav-admin-preview p{white-space:pre-wrap;color:var(--s-muted)}
+.sav-admin-user-list{display:grid;gap:9px}
+.sav-admin-user{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sav-admin-user>div{min-width:0;display:grid;gap:4px}
+.sav-admin-user small{font-size:10px;color:var(--s-muted);overflow-wrap:anywhere}
+.sav-admin-user button{flex-shrink:0}
+@media(max-width:650px){.sav-admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sav-admin-header{align-items:flex-start}.sav-admin-user{align-items:flex-start}.sav-admin-user button{font-size:11px;padding:8px}}
+@media(max-width:390px){.sav-admin-header{display:grid}.sav-admin-section-title{align-items:flex-start}.sav-admin-story-head{display:grid}.sav-admin-user{display:grid}}
