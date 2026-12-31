@@ -168,3 +168,24 @@
 .s-top .s-avatar{flex:none}
 .s-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:390px){.s-global-wallet{padding:6px 8px;font-size:10px}.s-top{gap:6px}.s-language-picker select{max-width:88px}}
+
+/* SAVORA conversation inbox and character chat refinements */
+.s-chats-page{max-width:760px;min-height:70vh;margin:0 auto;padding:24px 16px 112px}
+.s-chats-heading{padding:10px 2px 20px}
+.s-chats-heading h1{font-size:30px;margin:5px 0}
+.s-chats-heading p:last-child{color:var(--s-muted);font-size:13px}
+.s-chat-inbox{display:grid;gap:2px}
+.s-inbox-row{display:flex;align-items:center;gap:13px;width:100%;padding:13px 7px;border:0;border-bottom:1px solid #ffffff12;background:transparent;color:var(--s-text);text-align:left}
+.s-inbox-art{width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:50%;background-size:cover;background-position:center;color:white;font:700 20px 'Playfair Display',serif}
+.s-inbox-copy{min-width:0;flex:1;display:grid;gap:5px}
+.s-inbox-copy b{font-size:14px}
+.s-inbox-copy small{font-size:12px;color:var(--s-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-inbox-copy em{font-size:10px;color:#d4a9c4;font-style:normal}
+.s-chats-empty{min-height:45vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.s-empty-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:#35263a;color:#e7b9d4;font-size:24px}
+.s-chats-empty h2{font:700 22px 'Playfair Display',serif;margin:17px 0 5px}
+.s-chats-empty p{max-width:300px;color:var(--s-muted);font-size:13px;line-height:1.6;margin:0 0 18px}
+.s-character-select{flex-wrap:wrap}
+.s-character-bio{flex-basis:100%;margin:3px 0 0 2px;color:var(--s-muted);font-size:11px;line-height:1.45}
+.s-composer textarea{width:100%;line-height:1.45}
+.s-nav button{flex:1}
