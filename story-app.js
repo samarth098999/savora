@@ -105,7 +105,7 @@ const SAVORA_ART={
  'hidden-gallery':'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=88'
 };
 starterStories.forEach(s=>{if(SAVORA_ART[s.id])s.coverImage=SAVORA_ART[s.id]});
-const genres=['All','Fantasy','Mystery','Thriller','Horror','Mythology','Crime','Campus','Friendship'];
+const genres=['All','Fantasy','Mystery','Thriller','Horror','Mythology','Crime','Campus','Friendship','Sports','Adventure','Sci-Fi'];
 const initial=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{stories:starterStories,sessions:{},saved:[],custom:[]}}catch{return {stories:starterStories,sessions:{},saved:[],custom:[]}}};
 function App(){
  const [language,setLanguage]=useState(()=>localStorage.getItem(LANG_KEY)||'English');
