@@ -66,7 +66,13 @@ Object.assign(UI_TEXT,{
   "Crime": { Hindi: "क्राइम", Hinglish: "Crime" },
   "Campus": { Hindi: "कैंपस", Hinglish: "Campus" },
   "Friendship": { Hindi: "दोस्ती", Hinglish: "Dosti" },
-  "All": { Hindi: "सभी", Hinglish: "Sabhi" }
+  "All": { Hindi: "सभी", Hinglish: "Sabhi" },
+  "Coins": { Hindi: "कॉइन्स", Hinglish: "Coins" },
+  "Your wallet": { Hindi: "आपका वॉलेट", Hinglish: "Aapka wallet" },
+  "SAVORA COINS": { Hindi: "SAVORA कॉइन्स", Hinglish: "SAVORA Coins" },
+  "SAVORA ORIGINALS": { Hindi: "SAVORA ओरिजिनल्स", Hinglish: "SAVORA Originals" },
+  "Short dramas.\\nYour choices.": { Hindi: "छोटी कहानियाँ।\\nआपके फैसले।", Hinglish: "Short dramas.\\nAapke faisle." },
+  "Enter a story, meet its characters and decide what happens next.": { Hindi: "कहानी में जाएँ, किरदारों से मिलें और तय करें कि आगे क्या होगा।", Hinglish: "Story mein jaayein, characters se milein aur decide karein aage kya hoga." }
 });
 const LANGUAGES=[{id:'English',label:'English'},{id:'Hindi',label:'हिन्दी'},{id:'Hinglish',label:'Hinglish'}];
 const starterStories=[
@@ -112,13 +118,13 @@ function App(){
   splash?sh('div',{className:'s-splash'},sh('div',{className:'s-splash-mark'},'SAVORA'),sh('p',null,'SHORT DRAMAS · BIG STORIES'),sh('span',null,'YOUR WORLD. YOUR CHOICES.')):null,
   sh('header',{className:'s-top'},sh('button',{className:'s-logo',onClick:()=>setPage('discover')},'SAVORA',sh('span',null,'SHORT DRAMAS')),sh('label',{className:'s-language-picker'},sh('span',null,t('Language')),sh('select',{value:language,onChange:e=>setLanguage(e.target.value),'aria-label':'Choose story language'},LANGUAGES.map(l=>sh('option',{key:l.id,value:l.id},l.label)))),sh('button',{className:'s-coin-pill',onClick:()=>setPage('wallet')},'✦ '+(wallet?Number(wallet.total_coins).toLocaleString():'Coins')),sh('button',{className:'s-avatar',onClick:()=>setPage('library')},'☻')),
   page==='discover'?sh('main',null,
-   sh('section',{className:'s-hero'},sh('p',{className:'s-eyebrow'},'SAVORA ORIGINALS'),sh('h1',null,'Short dramas.\nYour choices.'),sh('p',null,'Enter a story, meet its characters and decide what happens next.'),sh('button',{className:'s-primary',onClick:()=>document.getElementById('s-stories')?.scrollIntoView({behavior:'smooth'})},'Explore stories  →')),
+   sh('section',{className:'s-hero'},sh('p',{className:'s-eyebrow'},t('SAVORA ORIGINALS')),sh('h1',null,t('Short dramas.\nYour choices.')),sh('p',null,t('Enter a story, meet its characters and decide what happens next.')),sh('button',{className:'s-primary',onClick:()=>document.getElementById('s-stories')?.scrollIntoView({behavior:'smooth'})},'Explore stories  →')),
    sh('div',{className:'s-section-head'},sh('div',null,sh('p',{className:'s-eyebrow'},t('FIND YOUR NEXT WORLD')),sh('h2',null,t('Explore stories'))),sh('span',{className:'s-count'},visible.length+' stories')),
    sh('div',{className:'s-genres'},genres.map(g=>sh('button',{key:g,className:genre===g?'selected':'',onClick:()=>setGenre(g)},g==='All'?t('All'):t(g)))),
    sh('section',{id:'s-stories',className:'s-cards'},visible.map(s=>sh('button',{key:s.id,className:'s-story-card',onClick:()=>start(s)},sh('div',{className:'s-cover',style:{background:s.cover}},sh('span',null,s.genre),sh('b',null,s.title)),sh('div',{className:'s-card-copy'},sh('b',null,s.title),sh('span',null,s.tag||s.genre))))),
    sh('section',{className:'s-create-banner'},sh('div',null,sh('p',{className:'s-eyebrow'},'YOUR IMAGINATION, YOUR RULES'),sh('h2',null,t('Create a world of your own')),sh('p',null,t('Invent a character and set the opening scene.') )),sh('button',{className:'s-primary',onClick:()=>setPage('create')},t('Create a story')))
   ):null,
-  page==='wallet'?sh('main',{className:'s-library'},sh('button',{className:'s-back',onClick:()=>setPage('discover')},t('← Back')),sh('p',{className:'s-eyebrow'},'SAVORA COINS'),sh('h1',null,'Your wallet'),sh(CoinWallet,{onWallet:setWallet})):null,
+  page==='wallet'?sh('main',{className:'s-library'},sh('button',{className:'s-back',onClick:()=>setPage('discover')},t('← Back')),sh('p',{className:'s-eyebrow'},t('SAVORA COINS')),sh('h1',null,t('Your wallet')),sh(CoinWallet,{onWallet:setWallet})):null,
   page==='story'&&story?sh('main',{className:'s-chat-page'},
    sh('button',{className:'s-back',onClick:()=>setPage('discover')},t('← All stories')),
    sh('div',{className:'s-story-heading'},sh('p',{className:'s-eyebrow'},story.genre+' · INTERACTIVE STORY'),sh('h1',null,story.title),sh('p',null,story.intro),sh('button',{className:'s-save',onClick:save},db.saved.includes(active)?'★ Saved':'☆ Save story')),
