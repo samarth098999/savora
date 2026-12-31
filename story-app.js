@@ -80,9 +80,11 @@ const initial=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{stories:st
 function App(){
  const [language,setLanguage]=useState(()=>localStorage.getItem(LANG_KEY)||'English');
  activeLanguage=language;
- const [db,setDb]=useState(initial),[page,setPage]=useState('discover'),[genre,setGenre]=useState('All'),[active,setActive]=useState(null),[character,setCharacter]=useState(''),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[creator,setCreator]=useState({title:'',genre:'Fantasy',intro:'',character:'',personality:''});
+ const [db,setDb]=useState(initial),[page,setPage]=useState('discover'),[genre,setGenre]=useState('All'),[active,setActive]=useState(null),[character,setCharacter]=useState(''),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[creator,setCreator]=useState({title:'',genre:'Fantasy',intro:'',character:'',personality:''}),[wallet,setWallet]=useState(null),[splash,setSplash]=useState(true);
  useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(db))},[db]);
  useEffect(()=>{localStorage.setItem(LANG_KEY,language)},[language]);
+ useEffect(()=>{const timer=setTimeout(()=>setSplash(false),1900);return()=>clearTimeout(timer)},[]);
+ useEffect(()=>{const load=async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){setWallet(null);return}const {data,error}=await sb.rpc('savora_get_wallet');if(!error)setWallet(data)};load().catch(()=>{});const {data}=sb.auth.onAuthStateChange(()=>setTimeout(()=>load().catch(()=>{}),0));return()=>data.subscription.unsubscribe()},[]);
  useEffect(()=>{const route=()=>{const hash=location.hash.slice(1);if(hash==='admin')setPage('admin');else if(page==='admin')setPage('library')};window.addEventListener('hashchange',route);return()=>window.removeEventListener('hashchange',route)},[page]);
  const story=db.stories.find(s=>s.id===active);
  const session=story?(db.sessions[story.id]||[]):[];
@@ -94,9 +96,11 @@ function App(){
     if(error)throw error;
     if(!data?.reply)throw new Error('The story service returned no reply.');
     updateSession([...next.slice(0,-1),{role:'assistant',text:data.reply}]);
+    if(data.wallet)setWallet(data.wallet);
    }catch(e){
-    const msg=e?.message||'The AI story service is not connected yet.';
-    updateSession([...next.slice(0,-1),{role:'assistant',text:'Your choice has been saved. AI replies are not connected yet—deploy the story-chat function and add the OPENAI_API_KEY secret to enable live conversations.'}]);
+    let msg=e?.message||'The AI story service is temporarily unavailable.';
+    try{const detail=await e.context.json();msg=detail.error||msg}catch{}
+    updateSession([...next.slice(0,-1),{role:'assistant',text:msg}]);
     setNotice(msg);
    }finally{setBusy(false)}
  };
@@ -105,14 +109,16 @@ function App(){
  const field=(label,key,placeholder,type='text')=>sh('label',{className:'s-field'},label,sh('input',{type,placeholder,value:creator[key],onChange:e=>setCreator(v=>({...v,[key]:e.target.value}))}));
  const visible=db.stories.filter(s=>(genre==='All'||s.genre===genre));
  return sh('div',{className:'savora'},
-  sh('header',{className:'s-top'},sh('button',{className:'s-logo',onClick:()=>setPage('discover')},'SAVORA',sh('span',null,t('AI STORIES'))),sh('label',{className:'s-language-picker'},sh('span',null,t('Language')),sh('select',{value:language,onChange:e=>setLanguage(e.target.value),'aria-label':'Choose story language'},LANGUAGES.map(l=>sh('option',{key:l.id,value:l.id},l.label)))),sh('button',{className:'s-avatar',onClick:()=>setPage('library')},'✦')),
+  splash?sh('div',{className:'s-splash'},sh('div',{className:'s-splash-mark'},'SAVORA'),sh('p',null,'SHORT DRAMAS · BIG STORIES'),sh('span',null,'YOUR WORLD. YOUR CHOICES.')):null,
+  sh('header',{className:'s-top'},sh('button',{className:'s-logo',onClick:()=>setPage('discover')},'SAVORA',sh('span',null,'SHORT DRAMAS')),sh('label',{className:'s-language-picker'},sh('span',null,t('Language')),sh('select',{value:language,onChange:e=>setLanguage(e.target.value),'aria-label':'Choose story language'},LANGUAGES.map(l=>sh('option',{key:l.id,value:l.id},l.label)))),sh('button',{className:'s-coin-pill',onClick:()=>setPage('wallet')},'✦ '+(wallet?Number(wallet.total_coins).toLocaleString():'Coins')),sh('button',{className:'s-avatar',onClick:()=>setPage('library')},'☻')),
   page==='discover'?sh('main',null,
-   sh('section',{className:'s-hero'},sh('p',{className:'s-eyebrow'},t('YOUR WORLD. YOUR CHOICES.')),sh('h1',null,'Step inside.\nChange everything.'),sh('p',null,t('Choose a world, meet its characters, and shape the story with every message.')),sh('button',{className:'s-primary',onClick:()=>document.getElementById('s-stories')?.scrollIntoView({behavior:'smooth'})},'Explore stories  →')),
+   sh('section',{className:'s-hero'},sh('p',{className:'s-eyebrow'},'SAVORA ORIGINALS'),sh('h1',null,'Short dramas.\nYour choices.'),sh('p',null,'Enter a story, meet its characters and decide what happens next.'),sh('button',{className:'s-primary',onClick:()=>document.getElementById('s-stories')?.scrollIntoView({behavior:'smooth'})},'Explore stories  →')),
    sh('div',{className:'s-section-head'},sh('div',null,sh('p',{className:'s-eyebrow'},t('FIND YOUR NEXT WORLD')),sh('h2',null,t('Explore stories'))),sh('span',{className:'s-count'},visible.length+' stories')),
    sh('div',{className:'s-genres'},genres.map(g=>sh('button',{key:g,className:genre===g?'selected':'',onClick:()=>setGenre(g)},g==='All'?t('All'):t(g)))),
    sh('section',{id:'s-stories',className:'s-cards'},visible.map(s=>sh('button',{key:s.id,className:'s-story-card',onClick:()=>start(s)},sh('div',{className:'s-cover',style:{background:s.cover}},sh('span',null,s.genre),sh('b',null,s.title)),sh('div',{className:'s-card-copy'},sh('b',null,s.title),sh('span',null,s.tag||s.genre))))),
    sh('section',{className:'s-create-banner'},sh('div',null,sh('p',{className:'s-eyebrow'},'YOUR IMAGINATION, YOUR RULES'),sh('h2',null,t('Create a world of your own')),sh('p',null,t('Invent a character and set the opening scene.') )),sh('button',{className:'s-primary',onClick:()=>setPage('create')},t('Create a story')))
   ):null,
+  page==='wallet'?sh('main',{className:'s-library'},sh('button',{className:'s-back',onClick:()=>setPage('discover')},t('← Back')),sh('p',{className:'s-eyebrow'},'SAVORA COINS'),sh('h1',null,'Your wallet'),sh(CoinWallet,{onWallet:setWallet})):null,
   page==='story'&&story?sh('main',{className:'s-chat-page'},
    sh('button',{className:'s-back',onClick:()=>setPage('discover')},t('← All stories')),
    sh('div',{className:'s-story-heading'},sh('p',{className:'s-eyebrow'},story.genre+' · INTERACTIVE STORY'),sh('h1',null,story.title),sh('p',null,story.intro),sh('button',{className:'s-save',onClick:save},db.saved.includes(active)?'★ Saved':'☆ Save story')),
@@ -127,7 +133,7 @@ function App(){
   page==='create'?sh('main',{className:'s-create-page'},sh('button',{className:'s-back',onClick:()=>setPage('discover')},t('← Back')),sh('p',{className:'s-eyebrow'},t('STORY STUDIO')),sh('h1',null,t('Build your world')),sh('p',null,t('Create an original setting and one character to begin.')),sh('form',{className:'s-create-form',onSubmit:e=>{e.preventDefault();create()}},field(t('Story title'),'title',t('The name of your story')),sh('label',{className:'s-field'},t('Genre'),sh('select',{value:creator.genre,onChange:e=>setCreator(v=>({...v,genre:e.target.value}))},genres.filter(g=>g!=='All').map(g=>sh('option',{key:g,value:g},t(g))))),sh('label',{className:'s-field'},t('Opening scene'),sh('textarea',{value:creator.intro,placeholder:t('Set the scene…'),rows:4,onChange:e=>setCreator(v=>({...v,intro:e.target.value}))})),field(t('Main character name'),'character',t('Character name')),field(t('Personality'),'personality',t('How do they speak and behave?')),sh('button',{className:'s-primary'},t('Create and enter story')))):null,
   page==='admin'?sh('main',{className:'s-admin-page'},sh('button',{className:'s-back',onClick:()=>{location.hash='library'}},t('← Back')),sh(Admin)):null,
   page==='library'?sh('main',{className:'s-library'},sh('p',{className:'s-eyebrow'},t('YOUR SAVORA')),sh('h1',null,t('Your library')),sh('h2',null,t('Account')),sh(Account),sh('h2',null,t('Saved stories')),db.stories.filter(s=>db.saved.includes(s.id)).map(s=>sh('button',{className:'s-library-row',key:s.id,onClick:()=>start(s)},s.title+'  →')),sh('h2',null,t('Continue your stories')),db.stories.filter(s=>db.sessions[s.id]?.length).map(s=>sh('button',{className:'s-library-row',key:s.id,onClick:()=>start(s)},s.title+'  →')),!db.saved.length&&!Object.keys(db.sessions).length?sh('p',null,t('Your saved and active stories will appear here.')):null):null,
-  sh('nav',{className:'s-nav'},[['discover',t('Discover'),'⌂'],['library',t('My stories'),'▤'],['create',t('Create'),'＋']].map(([id,label,icon])=>sh('button',{key:id,className:page===id?'active':'',onClick:()=>setPage(id)},sh('b',null,icon),t(label))))
+  sh('nav',{className:'s-nav'},[['discover',t('Discover'),'⌂'],['wallet','Coins','✦'],['library',t('My stories'),'▤'],['create',t('Create'),'＋']].map(([id,label,icon])=>sh('button',{key:id,className:page===id?'active':'',onClick:()=>setPage(id)},sh('b',null,icon),t(label))))
  );
 }
 ReactDOM.createRoot(document.getElementById('root')).render(sh(App));
