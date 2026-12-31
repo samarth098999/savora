@@ -46,6 +46,11 @@ function Account(){
     admin && button('Admin dashboard',()=>{location.hash='admin';},'btn'),
     button('Save name',()=>act(()=>sb.from('profiles').update({display_name:name.trim()}).eq('id',user.id),'Name saved.')),
     button('Delete account',()=>{location.href='/delete-account.html';},'btn ghost'),
+    h('div',{className:'auth-legal-links',style:{marginTop:18,paddingTop:16,borderTop:'1px solid rgba(255,255,255,.12)',display:'flex',gap:12,flexWrap:'wrap',justifyContent:'center',fontSize:13}},
+      h('a',{href:'/privacy.html'},'Privacy Policy'),
+      h('a',{href:'/terms.html'},'Terms & Conditions'),
+      h('a',{href:'/delete-account.html'},'Account Deletion'),
+      h('a',{href:'/contact.html'},'Contact & Support')),
     button('Log out',()=>act(()=>sb.auth.signOut(),'Logged out.'),'btn ghost'), note));
   const heading=mode==='up'?['CREATE YOUR ACCOUNT','Join the story.','Create your account and discover worlds made for you.']:mode==='forgot'?['ACCOUNT RECOVERY','Reset password','We’ll send you a secure link to reset your password.']:mode==='reset'?['NEW PASSWORD','A fresh start.','Choose a new password for your SAVORA account.']:['WELCOME BACK','Stories that feel yours.','Sign in to continue your next chapter.'];
   return h('main',{className:'auth-shell'},h('section',{className:'auth-card'},brand,
