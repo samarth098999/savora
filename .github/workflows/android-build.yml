@@ -52,6 +52,7 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/savora-release.keystore
           python3 - <<'PY'
           from pathlib import Path
+import re
           p = Path("app/build.gradle")
           s = p.read_text()
           marker = "android {"
@@ -68,10 +69,10 @@ jobs:
               }
           """
           s = s.replace(marker, marker + signing, 1)
-          release = re.search(r"(buildTypes\\s*\\{\\s*release\\s*\\{)", s)
+          release = re.search(r"(buildTypes\s*\{\s*release\s*\{)", s)
           if not release:
               raise SystemExit("Could not find release build type")
-          s = s[:release.end()] + "\\n            signingConfig signingConfigs.release" + s[release.end():]
+          s = s[:release.end()] + "\n            signingConfig signingConfigs.release" + s[release.end():]
           p.write_text(s)
           PY
       - name: Build debug APK and release bundle
