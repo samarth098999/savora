@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d19">
+<title>Region & Language | SAVORA</title>
+<style>
+:root{color-scheme:dark;--bg:#100d19;--panel:#1c1725;--text:#f7f1f6;--muted:#b9adbd;--line:#403247;--accent:#e2a9c6}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#39233d 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}.wrap{max-width:680px;margin:0 auto;padding:36px 20px 64px}.brand{font-weight:900;letter-spacing:4px;color:#f4cde0}.card{margin-top:28px;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:12px 0}p{color:var(--muted)}label{display:block;margin:20px 0 8px;font-weight:650}select{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#100d19;color:var(--text);font:inherit}button{margin-top:22px;padding:13px 18px;border:0;border-radius:12px;background:var(--accent);color:#241521;font-weight:800;font:inherit;cursor:pointer}.preview{margin-top:20px;padding:16px;border-radius:12px;background:#100d19}.links{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px}.links a{color:var(--accent)}small{color:var(--muted)}
+</style>
+</head>
+<body><main class="wrap">
+<a class="brand" href="/">SAVORA</a>
+<section class="card">
+<p>GLOBAL PREFERENCES</p><h1>Make SAVORA feel local.</h1>
+<p>Choose the country or region whose date, number and currency formats you want SAVORA to use. You can change this at any time. Your choice is saved on this device.</p>
+<label for="country">Country or region</label>
+<select id="country">
+<option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="NZ">New Zealand</option><option value="IN">India</option><option value="AE">United Arab Emirates</option><option value="SA">Saudi Arabia</option><option value="SG">Singapore</option><option value="MY">Malaysia</option><option value="PH">Philippines</option><option value="ID">Indonesia</option><option value="TH">Thailand</option><option value="JP">Japan</option><option value="KR">South Korea</option><option value="CN">China</option><option value="DE">Germany</option><option value="FR">France</option><option value="ES">Spain</option><option value="IT">Italy</option><option value="BR">Brazil</option><option value="MX">Mexico</option><option value="ZA">South Africa</option><option value="NG">Nigeria</option><option value="OTHER">Other / use device settings</option>
+</select>
+<label for="language">App language</label>
+<select id="language"><option value="English">English</option><option value="Hindi">हिन्दी</option><option value="Hinglish">Hinglish</option></select>
+<div class="preview" aria-live="polite"><b>Format preview</b><p id="datePreview"></p><p id="numberPreview"></p><p id="currencyPreview"></p></div>
+<button id="save" type="button">Save preferences</button>
+<p id="status" role="status"></p>
+<small>Language availability: English, Hindi and Hinglish. More translations can be added after review by native speakers.</small>
+</section>
+<nav class="links"><a href="/">Back to SAVORA</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Support</a></nav>
+</main>
+<script>
+(function(){
+ const country=document.getElementById('country'),language=document.getElementById('language'),status=document.getElementById('status');
+ const currency={US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',NZ:'NZD',IN:'INR',AE:'AED',SA:'SAR',SG:'SGD',MY:'MYR',PH:'PHP',ID:'IDR',TH:'THB',JP:'JPY',KR:'KRW',CN:'CNY',DE:'EUR',FR:'EUR',ES:'EUR',IT:'EUR',BR:'BRL',MX:'MXN',ZA:'ZAR',NG:'NGN'};
+ const locale={US:'en-US',GB:'en-GB',CA:'en-CA',AU:'en-AU',NZ:'en-NZ',IN:'en-IN',AE:'en-AE',SA:'ar-SA',SG:'en-SG',MY:'ms-MY',PH:'en-PH',ID:'id-ID',TH:'th-TH',JP:'ja-JP',KR:'ko-KR',CN:'zh-CN',DE:'de-DE',FR:'fr-FR',ES:'es-ES',IT:'it-IT',BR:'pt-BR',MX:'es-MX',ZA:'en-ZA',NG:'en-NG'};
+ const detected=(navigator.language||'en-US').split('-').pop().toUpperCase();
+ const stored=localStorage.getItem('savora-country-v1');
+ country.value=stored|| (currency[detected]?detected:'OTHER');
+ language.value=localStorage.getItem('savora-language-v1')||'English';
+ function update(){
+  const code=country.value,loc=locale[code]||(navigator.language||'en-US'),cur=currency[code]||'USD';
+  document.getElementById('datePreview').textContent='Date: '+new Intl.DateTimeFormat(loc,{dateStyle:'long'}).format(new Date(2027,0,1));
+  document.getElementById('numberPreview').textContent='Number: '+new Intl.NumberFormat(loc).format(1234567.89);
+  document.getElementById('currencyPreview').textContent='Currency example: '+new Intl.NumberFormat(loc,{style:'currency',currency:cur}).format(1234.56);
+ }
+ country.addEventListener('change',update);update();
+ document.getElementById('save').addEventListener('click',function(){
+  localStorage.setItem('savora-country-v1',country.value);
+  localStorage.setItem('savora-language-v1',language.value);
+  status.textContent='Preferences saved on this device. Reopen SAVORA to apply the language selection.';
+ });
+})();
+</script>
+</body></html>
