@@ -114,6 +114,46 @@ Deno.serve(async (req) => {
   const geminiKey = Deno.env.get("GEMINI_API_KEY");
   const openaiKey = Deno.env.get("OPENAI_API_KEY");
 
+  // OpenAI moderation is used as an additional input/output safety layer when its
+  // key is configured. Fail closed if the moderation service cannot be reached.
+  const moderateWithOpenAI = async (text: string): Promise<"safe" | "blocked" | "unavailable"> => {
+    if (!openaiKey) return "unavailable";
+    try {
+      const moderationResponse = await fetch("https://api.openai.com/v1/moderations", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + openaiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "omni-moderation-latest", input: text.slice(0, 12000) }),
+      });
+      if (!moderationResponse.ok) return "unavailable";
+      const moderation = await moderationResponse.json();
+      return moderation.results?.[0]?.flagged === true ? "blocked" : "safe";
+    } catch {
+      return "unavailable";
+    }
+  };
+
+  const safetyMessage = language === "Hindi"
+    ? "मैं इस अनुरोध को सुरक्षित तरीके से आगे नहीं बढ़ा सकता। कृपया कहानी को सुरक्षित और सम्मानजनक दिशा में जारी रखें।"
+    : language === "Hinglish"
+      ? "Main is request ko safe tareeke se continue nahi kar sakta. Kripya story ko safe aur respectful direction mein aage badhayein."
+      : "I can't continue that request. Please keep the story safe and respectful.";
+
+  if (openaiKey) {
+    const inputModeration = await moderateWithOpenAI([
+      message,
+      story.title,
+      story.intro,
+      JSON.stringify(cast),
+      safeHistory.map((m: any) => m.content).join("\\n"),
+    ].join("\\n"));
+    if (inputModeration === "unavailable") {
+      return json({ error: "SAVORA safety checks are temporarily unavailable. Please try again shortly." }, 503);
+    }
+    if (inputModeration === "blocked") {
+      return json({ error: safetyMessage, code: "CONTENT_REVIEW" }, 400);
+    }
+  }
+
   const languageRule = language === "Hindi"
     ? "MANDATORY OUTPUT LANGUAGE: Hindi in Devanagari script only. Write every sentence in Hindi. Never answer in English, even if the user writes in English or earlier messages are in English. Keep character and place names unchanged."
     : language === "Hinglish"
@@ -140,6 +180,12 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents,
+          safetySettings: [
+            { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_LOW_AND_ABOVE" },
+            { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_LOW_AND_ABOVE" },
+            { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_LOW_AND_ABOVE" },
+            { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_LOW_AND_ABOVE" },
+          ],
           generationConfig: { temperature: 0.85, maxOutputTokens: 500 },
         }),
       },
@@ -152,11 +198,23 @@ Deno.serve(async (req) => {
     }
 
     const result = await response.json();
+    if (result.candidates?.[0]?.finishReason === "SAFETY" || result.promptFeedback?.blockReason) {
+      return json({ error: safetyMessage, code: "CONTENT_REVIEW" }, 400);
+    }
     const reply = result.candidates?.[0]?.content?.parts
       ?.map((part: any) => typeof part.text === "string" ? part.text : "")
       .join("");
     if (typeof reply !== "string" || !reply.trim()) {
       return json({ error: "The AI returned an empty reply. Please try again." }, 502);
+    }
+    if (openaiKey) {
+      const outputModeration = await moderateWithOpenAI(reply);
+      if (outputModeration === "unavailable") {
+        return json({ error: "SAVORA safety checks are temporarily unavailable. Please try again shortly." }, 503);
+      }
+      if (outputModeration === "blocked") {
+        return json({ error: safetyMessage, code: "CONTENT_REVIEW" }, 400);
+      }
     }
     // Enforce Devanagari when Hindi is selected; never silently show Hinglish.
     const devanagariCount = (reply.match(/[\u0900-\u097F]/g) || []).length;
