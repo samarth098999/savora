@@ -1,12 +1,124 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Account Deletion | SAVORA</title><style>
-:root{color-scheme:dark;--bg:#0b0a10;--panel:#15131d;--text:#f5f1f6;--muted:#b8adbd;--line:#342c3b;--accent:#d9a4bf}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2b1c31 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}.wrap{max-width:850px;margin:auto;padding:32px 22px 70px}.brand{letter-spacing:4px;font-weight:900;color:#f2d4e2}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase}h1{font-size:clamp(34px,7vw,54px);line-height:1.08;margin:12px 0}h2{font-size:21px;margin:30px 0 8px}p,li{color:#ded7e1}.muted{color:var(--muted)}a{color:#f0c2d7}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}.nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}</style></head>
-<body><main class="wrap"><div class="brand">SAVORA <span class="muted">/ AI STORIES</span></div><p class="eyebrow">Your data, your choice</p><h1>Request Account Deletion</h1><p class="muted">Last updated: 1 January 2027</p><p>Unable to sign in or removed the app? Request deletion by emailing <a href="mailto:samcrusie87@gmail.com?subject=SAVORA%20account%20deletion%20request">samcrusie87@gmail.com</a> from your registered account email. Include only your registered email address; never send your password or verification codes.</p>
-<div class="panel"><p id="deletion-status">You can permanently delete your SAVORA account from the app or website. Sign in, open Profile, go to Account, and choose Delete account. Review the confirmation and approve it to delete the account and account-linked data. This action cannot be undone.</p></div>
-<h2>How to delete your account</h2><ol><li><a href="/">Open SAVORA</a> and sign in to the account you want to delete.</li><li>Open Profile, then Account.</li><li>Select <b>Delete account</b> and confirm the permanent deletion prompt.</li><li>You will be signed out when deletion is complete. Account-linked data is deleted from the service, subject to limited retention required by law or security needs.</li></ol>
-<p>If you cannot access your account or have uninstalled the app, you can request deletion by emailing <a href="mailto:samcrusie87@gmail.com?subject=SAVORA%20account%20deletion%20request&body=Please%20delete%20my%20SAVORA%20account.%0ARegistered%20account%20email%3A%20%5Benter%20your%20registered%20email%5D">samcrusie87@gmail.com</a> with the subject <b>SAVORA account deletion request</b>. Send the request from the email address registered to your SAVORA account and include only that registered email address. We may ask for reasonable verification before processing. Never send your password or verification codes. You do not need to reinstall the app to make this request.</p>
-<h2>What will be deleted</h2><p>After verifying the request, we will delete or de-identify the account profile and personal data associated with it that we control, including account-linked story content and wallet records where deletion is permitted and technically available. Safety reports you submitted may be de-identified by removing the account link and retained for a limited period where needed to review abuse reports, protect users, or meet legal obligations.</p>
-<h2>What may be retained</h2><p>Some limited records may be retained where required by law, for fraud prevention, security, dispute resolution or accounting. Any retained information will be restricted to that purpose and kept only as long as necessary.</p>
-<h2>Local data on your device</h2><p>Stories, saved items, conversation history and language preferences may also be stored in your browser's local storage on your device. After your account deletion request, clear your browser's site data for SAVORA to remove this local copy. Clearing local storage does not itself delete server-side account data.</p>
-<h2>Need help?</h2><p>For deletion requests or account support, email <a href="mailto:samcrusie87@gmail.com">samcrusie87@gmail.com</a>. For general technical questions, you can also visit the <a href="https://github.com/samarth098999/savora/issues">SAVORA support issue tracker</a>. Do not post private account or personal information in public issues.</p>
-<nav class="nav"><a href="/">SAVORA Home</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms &amp; Conditions</a><a href="/contact.html">Contact</a></nav></main><script>if(new URLSearchParams(location.search).get('status')==='deleted'){const s=document.getElementById('deletion-status');if(s)s.textContent='Your SAVORA account deletion request was completed. You have been signed out. Some limited records may be retained where required by law or for security and accounting purposes.';}</script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Account Deletion | SAVORA</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0a10;--panel:#15131d;--text:#f5f1f6;--muted:#b8adbd;--line:#342c3b;--accent:#d9a4bf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2b1c31 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+.wrap{max-width:850px;margin:auto;padding:32px 22px 70px}.brand{letter-spacing:4px;font-weight:900;color:#f2d4e2}
+.eyebrow{color:var(--accent);font-size:12px;letter-spacing:2px;text-transform:uppercase}h1{font-size:clamp(34px,7vw,54px);line-height:1.08;margin:12px 0}h2{font-size:21px;margin:30px 0 8px}
+p,li{color:#ded7e1}.muted{color:var(--muted)}a{color:#f0c2d7}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+.nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+label{display:block;margin:14px 0 6px}input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#0e0c14;color:var(--text);font:inherit}
+button{padding:12px 18px;border:0;border-radius:10px;background:#d9a4bf;color:#21131d;font-weight:700;font:inherit;cursor:pointer;margin-top:14px}button:disabled{opacity:.55;cursor:not-allowed}
+.status{min-height:1.5em;color:#f0c2d7}.hidden{display:none!important}.warning{border-left:3px solid #d9a4bf;padding-left:12px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="brand">SAVORA <span class="muted">/ AI STORIES</span></div>
+<p class="eyebrow">Your data, your choice</p>
+<h1>Request Account Deletion</h1>
+<p class="muted">Last updated: 1 January 2027</p>
+<div class="panel">
+<h2>Delete your account without the app</h2>
+<p>Enter the email address registered to your SAVORA account. We will send a secure sign-in link to that address. After opening the link, you must confirm deletion. This process does not create a new account.</p>
+<form id="request-form">
+<label for="email">Registered account email</label>
+<input id="email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com">
+<button id="send-link" type="submit">Send secure verification link</button>
+</form>
+<p id="request-status" class="status" role="status" aria-live="polite"></p>
+<section id="confirm-section" class="hidden">
+<p class="warning">You are signed in as <strong id="verified-email"></strong>. Confirm only if this is the account you want to permanently delete.</p>
+<button id="delete-button" type="button">Permanently delete my SAVORA account</button>
+</section>
+</div>
+<div class="panel">
+<p id="deletion-status">You can also delete your account inside SAVORA: sign in, open Profile, go to Account, and choose Delete account. Review the confirmation and approve it. Deletion cannot be undone.</p>
+</div>
+<h2>What will be deleted</h2>
+<p>After successful verification and confirmation, SAVORA deletes the account through its account-deletion service. Account-linked information is deleted where it is controlled by SAVORA and deletion is technically available. Limited records may be retained only where required for legal compliance, security, fraud prevention or dispute resolution, as described in the Privacy Policy.</p>
+<h2>Local data on your device</h2>
+<p>Stories, saved items, conversation history and language preferences may also be stored locally on your device. Clear SAVORA's app or browser storage to remove those local copies. Clearing local storage does not delete server-side account data.</p>
+<h2>Need help?</h2>
+<p>For deletion or account support, email <a href="mailto:samcrusie87@gmail.com">samcrusie87@gmail.com</a>. Never send your password or verification codes.</p>
+<nav class="nav"><a href="/">SAVORA Home</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms &amp; Conditions</a><a href="/contact.html">Contact</a></nav>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+<script>
+(() => {
+  const form=document.getElementById('request-form');
+  const emailInput=document.getElementById('email');
+  const sendButton=document.getElementById('send-link');
+  const status=document.getElementById('request-status');
+  const confirmSection=document.getElementById('confirm-section');
+  const verifiedEmail=document.getElementById('verified-email');
+  const deleteButton=document.getElementById('delete-button');
+  const setStatus=(message)=>{status.textContent=message;};
+  let currentUser=null;
+
+  async function inspectSession(){
+    try{
+      const {data,error}=await sb.auth.getSession();
+      if(error)throw error;
+      currentUser=data.session?.user||null;
+      if(currentUser){
+        form.classList.add('hidden');
+        verifiedEmail.textContent=currentUser.email||'your SAVORA account';
+        confirmSection.classList.remove('hidden');
+        setStatus('Verification complete. Confirm deletion below to continue.');
+      }
+    }catch(error){setStatus('We could not verify this link. Please request a new one.');}
+  }
+
+  form.addEventListener('submit',async(event)=>{
+    event.preventDefault();
+    const email=emailInput.value.trim().toLowerCase();
+    if(!email)return;
+    sendButton.disabled=true;
+    setStatus('Sending a secure verification link…');
+    try{
+      const {error}=await sb.auth.signInWithOtp({
+        email,
+        options:{
+          shouldCreateUser:false,
+          emailRedirectTo:window.location.origin+'/delete-account.html'
+        }
+      });
+      if(error)throw error;
+      setStatus('If this email belongs to a SAVORA account, a secure verification link has been sent. Check your inbox and spam folder. The link expires according to our authentication settings.');
+    }catch(error){
+      setStatus('We could not send the verification link. Please check the email address and try again, or contact samcrusie87@gmail.com.');
+    }finally{sendButton.disabled=false;}
+  });
+
+  deleteButton.addEventListener('click',async()=>{
+    if(!currentUser)return;
+    const confirmed=window.confirm('Permanently delete the SAVORA account for '+(currentUser.email||'this account')+'? This cannot be undone.');
+    if(!confirmed)return;
+    deleteButton.disabled=true;
+    setStatus('Deleting your account…');
+    try{
+      const {data,error}=await sb.functions.invoke('delete-account',{body:{confirm:'DELETE_MY_ACCOUNT'}});
+      if(error)throw error;
+      if(!data?.success)throw new Error('Deletion was not confirmed by the service.');
+      await sb.auth.signOut();
+      localStorage.clear();
+      sessionStorage.clear();
+      confirmSection.classList.add('hidden');
+      setStatus('Your SAVORA account deletion was completed. You have been signed out.');
+    }catch(error){
+      setStatus('We could not complete deletion. Please try again or contact samcrusie87@gmail.com. Your account has not been confirmed as deleted.');
+      deleteButton.disabled=false;
+    }
+  });
+
+  inspectSession();
+})();
+</script>
+</body>
+</html>
