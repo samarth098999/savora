@@ -75,8 +75,8 @@ function Admin(){
     setMsg('Scan this QR code with an authenticator app, then enter its 6-digit code.');
   };
   const verifyMfa=async()=>{
-    const code=mfaCode.replace(/\\s/g,'');
-    if(!/^\\d{6}$/.test(code)){setMsg('Enter the 6-digit authenticator code.');return;}
+    const code=mfaCode.replace(/\s/g,'');
+    if(!/^\d{6}$/.test(code)){setMsg('Enter the 6-digit authenticator code.');return;}
     setMfaBusy(true);setMsg('');
     try{
       let challengeId=mfaChallenge;
