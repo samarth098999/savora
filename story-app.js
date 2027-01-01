@@ -3,6 +3,7 @@ const {useState,useEffect}=React;
 const sh=React.createElement;
 const KEY='savora-interactive-v1';
 const LANG_KEY='savora-language-v1';
+const AI_DISCLOSURE_KEY='savora-ai-data-disclosure-v1';
 const UI_TEXT={
   "Language": { Hindi: "भाषा", Hinglish: "Bhasha" },
   "AI STORIES": { Hindi: "AI कहानियाँ", Hinglish: "AI Kahaniyan" },
@@ -136,7 +137,7 @@ function App(){
  const session=story?(db.sessions[story.id]||[]):[];
  const updateSession=items=>setDb(old=>({...old,sessions:{...old.sessions,[active]:items}}));
  const start=s=>{setActive(s.id);setCharacter(s.cast?.[0]?.name||'');setPage('story');setNotice('')};
- const send=async text=>{const line=text.trim();if(!line||busy||!story)return;const who=character||story.cast?.[0]?.name||'Guide';const sentAt=Date.now();const next=[...session,{role:'user',text:line,character:who,at:sentAt},{role:'assistant',text:'…',character:who,pending:true,at:sentAt}];updateSession(next);setDraft('');setBusy(true);setNotice('');
+ const send=async text=>{const line=text.trim();if(!line||busy||!story)return;if(localStorage.getItem(AI_DISCLOSURE_KEY)!=='accepted'){const consent=window.confirm('AI story disclosure: Your message, selected story and character details, and recent conversation context may be processed by Google Gemini and/or OpenAI to generate or moderate replies. Do not enter passwords or sensitive personal information. Read the SAVORA Privacy Policy at /privacy.html. Do you agree to continue?');if(!consent)return;localStorage.setItem(AI_DISCLOSURE_KEY,'accepted');}const who=character||story.cast?.[0]?.name||'Guide';const sentAt=Date.now();const next=[...session,{role:'user',text:line,character:who,at:sentAt},{role:'assistant',text:'…',character:who,pending:true,at:sentAt}];updateSession(next);setDraft('');setBusy(true);setNotice('');
    try{
     const {data,error}=await sb.functions.invoke('story-chat',{body:{language,story:{title:storyTitle(story),genre:story.genre,intro:story.intro},cast:story.cast||[],character:who,history:session.slice(-30).map(m=>({role:m.role,content:m.text})),message:line}});
     if(error)throw error;
