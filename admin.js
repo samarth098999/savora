@@ -102,6 +102,7 @@ function Admin(){
         const {data:{user},error:userError}=await sb.auth.getUser();
         if(userError)throw userError;
         if(!user){if(active){setAccess('denied');setMsg('Please sign in with your SAVORA administrator account.');}return;}
+        if(!user.email_confirmed_at){if(active){setAccess('denied');setMsg('Verify your SAVORA account email before requesting administrator access.');}return;}
         const {data:admin,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
         if(error)throw error;
         if(!admin){if(active){setAccess('denied');setMsg('This account does not have administrator access.');}return;}
