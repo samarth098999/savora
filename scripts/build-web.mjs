@@ -11,7 +11,8 @@ const files = [
   'privacy.html',
   'terms.html',
   'delete-account.html',
-  'contact.html'
+  'contact.html',
+  'international.html'
 ];
 
 await rm('www', { recursive: true, force: true });
