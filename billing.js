@@ -5,11 +5,14 @@ function CoinWallet({onWallet}){
  const [wallet,setWallet]=useState(null),[history,setHistory]=useState([]),[user,setUser]=useState(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
  const packs=[{coins:100,label:"Starter"},{coins:300,label:"Mini"},{coins:700,label:"Value"},{coins:1500,label:"Premium"},{coins:3500,label:"Ultimate"}];
  const load=async()=>{
-  const [{data:{user:u}},{data:w,error:we},{data:h,error:he}]=await Promise.all([
-   sb.auth.getUser(),sb.rpc("savora_get_wallet"),sb.from("savora_coin_ledger").select("id,entry_type,amount,note,created_at").order("created_at",{ascending:false}).limit(15)
-  ]);
+  const {data:{user:u},error:ue}=await sb.auth.getUser();
+  if(ue)throw ue;
   setUser(u||null);
-  if(we){setMsg(u?we.message:"Log in to activate your wallet.");setWallet(null);return;}
+  if(!u){setWallet(null);setHistory([]);onWallet?.(null);setMsg("Log in to activate your wallet.");return;}
+  const [{data:w,error:we},{data:h,error:he}]=await Promise.all([
+   sb.rpc("savora_get_wallet"),sb.from("savora_coin_ledger").select("id,entry_type,amount,note,created_at").order("created_at",{ascending:false}).limit(15)
+  ]);
+  if(we)throw we;
   if(he)throw he;
   setWallet(w);onWallet?.(w);setHistory(h||[]);
  };
