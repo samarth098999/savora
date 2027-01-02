@@ -3,35 +3,49 @@ const walletText=(en,hi,hinglish)=>activeLanguage==="Hindi"?hi:activeLanguage===
 function CoinWallet({onWallet}){
  const {useState,useEffect}=React;
  const [wallet,setWallet]=useState(null),[history,setHistory]=useState([]),[user,setUser]=useState(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
- const packs=[{coins:100,label:"Starter"},{coins:300,label:"Mini"},{coins:700,label:"Value"},{coins:1500,label:"Premium"},{coins:3500,label:"Ultimate"}];
+ const packs=[
+  {base:800,bonus:1005,total:1805,price:29,offer:"126% BONUS · 7 DAYS AD-FREE",featured:false},
+  {base:1452,bonus:2904,total:4356,price:79,offer:"200% BONUS · 14 DAYS AD-FREE",featured:true},
+  {base:2192,bonus:4384,total:6576,price:119,offer:"200% BONUS · 14 DAYS AD-FREE"},
+  {base:3630,bonus:7260,total:10890,price:199,offer:"200% BONUS · 30 DAYS AD-FREE"},
+  {base:4750,bonus:9500,total:14250,price:249,offer:"200% BONUS · 30 DAYS AD-FREE"}
+ ];
+ const adRewards=[{coins:4,ads:2},{coins:18,ads:2},{coins:15,ads:6}];
  const load=async()=>{
   const {data:{user:u},error:ue}=await sb.auth.getUser();
-  if(ue)throw ue;
-  setUser(u||null);
-  if(!u){setWallet(null);setHistory([]);onWallet?.(null);setMsg("Log in to activate your wallet.");return;}
+  if(ue)throw ue;setUser(u||null);
+  if(!u){setWallet(null);setHistory([]);onWallet?.(null);setMsg("Log in to view your SAVORA coin balance.");return;}
   const [{data:w,error:we},{data:h,error:he}]=await Promise.all([
    sb.rpc("savora_get_wallet"),sb.from("savora_coin_ledger").select("id,entry_type,amount,note,created_at").order("created_at",{ascending:false}).limit(15)
   ]);
-  if(we)throw we;
-  if(he)throw he;
-  setWallet(w);onWallet?.(w);setHistory(h||[]);
+  if(we)throw we;if(he)throw he;setWallet(w);onWallet?.(w);setHistory(h||[]);
  };
  useEffect(()=>{load().catch(e=>setMsg(e.message));const {data}=sb.auth.onAuthStateChange(()=>setTimeout(()=>load().catch(e=>setMsg(e.message)),0));return()=>data.subscription.unsubscribe();},[]);
- const buy=()=>setMsg("Coin purchases are disabled during testing. No payment will be taken.");
-
- return h("section",{className:"s-wallet"},
-  h("div",{className:"s-wallet-hero"},h("span",{className:"s-eyebrow"},walletText("YOUR SAVORA WALLET","आपका SAVORA वॉलेट","Aapka SAVORA wallet")),h("strong",null,wallet?Number(wallet.total_coins).toLocaleString():"—"),h("span",null,walletText("TOTAL COINS","कुल कॉइन्स","Total coins"))),
-  !user?h("div",null,h("p",{className:"s-wallet-note"},walletText("Log in or create an account to receive daily coins and save your balance.","रोज़ाना कॉइन्स पाने और बैलेंस सेव करने के लिए लॉग इन करें या अकाउंट बनाएँ।","Roz coins paane aur balance save karne ke liye login karein ya account banayein.")),h(Account)):null,
-  wallet?h("div",{className:"s-wallet-balances"},
-   h("div",null,h("b",null,Number(wallet.daily_coins).toLocaleString()),h("span",null,walletText("Daily free coins","रोज़ के मुफ़्त कॉइन्स","Daily free coins"))),
-   h("div",null,h("b",null,Number(wallet.purchased_coins).toLocaleString()),h("span",null,walletText("Purchased coins","खरीदे गए कॉइन्स","Kharide gaye coins")))):null,
-  h("div",{className:"s-wallet-info"},h("b",null,(wallet?.message_cost??10)+" "+walletText("coins per AI message","हर AI मैसेज पर कॉइन्स","coins har AI message par")),h("p",null,walletText("Your free coin allowance refreshes daily. Purchased coins will be added here once secure payments are enabled. During testing, coin purchases are disabled and no payment will be taken.","आपके मुफ़्त कॉइन्स रोज़ रिफ्रेश होंगे। सुरक्षित पेमेंट शुरू होने पर खरीदे गए कॉइन्स यहाँ जुड़ेंगे। टेस्टिंग के दौरान कॉइन खरीदना बंद है और कोई पेमेंट नहीं लिया जाएगा।","Aapke free coins roz refresh honge. Secure payment shuru hone par purchased coins yahan add honge. Testing ke dauran coin purchase band hai aur koi payment nahi liya jayega."))),
-  h("h2",null,walletText("Coin packs","कॉइन पैक","Coin packs")),
-  h("div",{className:"s-pack-grid"},packs.map(pack=>h("article",{key:pack.coins,className:"s-pack-card"},h("b",null,pack.label),h("span",null,pack.coins.toLocaleString()+" coins"),h("button",{className:"s-primary",disabled:true,onClick:buy},walletText("Coming soon","जल्द आ रहा है","Jald aa raha hai"))))),
-  h("p",{className:"s-wallet-note"},walletText("Coin packs are visible for preview only. Purchases are disabled while SAVORA is in testing; no payment can be made from this screen.","कॉइन पैक अभी केवल देखने के लिए हैं। SAVORA की टेस्टिंग के दौरान खरीदारी बंद है; इस स्क्रीन से पेमेंट नहीं होगा।","Coin packs abhi sirf preview ke liye hain. SAVORA testing ke dauran purchase band hai; is screen se payment nahi hoga.")),
-  h("div",{className:"s-wallet-history"},h("h2",null,walletText("Recent coin activity","हाल की कॉइन गतिविधि","Recent coin activity")),history.length?history.map(item=>h("div",{className:"s-wallet-history-row",key:item.id},h("span",null,item.note||item.entry_type.replaceAll("_"," ")),h("b",{className:item.amount<0?"negative":"positive"},(item.amount>0?"+":"")+item.amount),h("small",null,new Date(item.created_at).toLocaleDateString()))):h("p",{className:"s-wallet-note"},walletText("Your coin activity will appear here.","आपकी कॉइन गतिविधि यहाँ दिखाई देगी।","Aapki coin activity yahan dikhegi."))),
+ const card={background:"#1b1b1b",border:"1px solid #242424",borderRadius:22,padding:"18px 16px",margin:"14px 0"};
+ const coin={width:58,height:58,borderRadius:18,background:"linear-gradient(145deg,#ffe34b,#ff9b00)",color:"#fff",display:"grid",placeItems:"center",fontSize:30,fontWeight:900,textShadow:"0 2px 2px #a54c00",boxShadow:"inset 0 0 0 3px #fff5"};
+ const muted={color:"#a5a5a5",fontSize:14};
+ const disabled={border:0,borderRadius:16,padding:"12px 18px",fontWeight:800,background:"#eee",color:"#111",opacity:.62,cursor:"not-allowed",minWidth:104};
+ return h("section",{className:"s-wallet",style:{color:"#f6f6f6",maxWidth:680,margin:"0 auto",padding:"8px 16px 36px"}},
+  h("div",{style:{...card,background:"linear-gradient(115deg,#171717,#2a2100)",display:"flex",alignItems:"center",gap:18,minHeight:150}},
+   h("div",{style:coin},"S"),
+   h("div",{style:{flex:1,minWidth:0}},h("div",{style:{fontSize:17,fontWeight:700,marginBottom:6}},"Total Coins Balance"),h("div",{style:{fontSize:38,fontWeight:850,lineHeight:1.1}},wallet?Number(wallet.total_coins).toLocaleString():"—"),h("div",{style:{...muted,marginTop:10}},"Ad-free days: available after ad setup"))),
+  !user?h("div",{style:card},h("p",null,"Log in to view and save your SAVORA wallet."),h(Account)):null,
+  wallet?h("div",{style:{display:"flex",gap:10,marginBottom:24}},h("div",{style:{...card,flex:1,margin:0}},h("b",null,Number(wallet.daily_coins).toLocaleString()),h("div",{style:muted},"Daily free coins")),h("div",{style:{...card,flex:1,margin:0}},h("b",null,Number(wallet.purchased_coins).toLocaleString()),h("div",{style:muted},"Purchased coins"))):null,
+  h("h2",{style:{fontSize:23,margin:"30px 0 12px"}},"Limited time offer"),
+  h("article",{style:{...card,padding:0,overflow:"hidden",border:0,background:"linear-gradient(120deg,#202020,#161616)"}},
+   h("div",{style:{background:"#006b43",padding:"12px 14px",textAlign:"center",fontWeight:800}},"200% BONUS + 2 WEEKS AD-FREE"),
+   h("div",{style:{display:"flex",alignItems:"center",gap:14,padding:18}},h("div",{style:coin},"S"),h("div",{style:{flex:1}},h("b",{style:{fontSize:27}}, "4,356 "),h("span",{style:muted},"Coins"),h("div",{style:muted},"1,452 coins + 2,904 bonus")),h("button",{style:disabled,disabled:true},"₹79"))),
+  h("h2",{style:{fontSize:23,margin:"30px 0 12px"}},"Coin Packs"),
+  ...packs.filter(p=>p.price!==79).map((p,i)=>h("article",{key:p.price,style:card},
+   h("div",{style:{display:"inline-block",background:"#383313",color:"#f0cc00",padding:"7px 12px",borderRadius:10,fontSize:13,marginBottom:12}},p.offer),
+   h("div",{style:{display:"flex",alignItems:"center",gap:13}},h("div",{style:coin},"S"),h("div",{style:{flex:1,minWidth:0}},h("b",{style:{fontSize:25}},p.total.toLocaleString()+" "),h("span",{style:muted},"Coins"),h("div",{style:muted}},p.base.toLocaleString()+" Coins + "+p.bonus.toLocaleString()+" bonus")),h("button",{style:disabled,disabled:true},"₹"+p.price)))),
+  h("p",{style:{...muted,lineHeight:1.5}},"Coin packs are preview-only. Payments are not enabled, and no money will be charged."),
+  h("h2",{style:{fontSize:23,margin:"30px 0 12px"}},"Watch ads and earn coins"),
+  ...adRewards.map((r,i)=>h("article",{key:i,style:{...card,display:"flex",alignItems:"center",gap:14}},h("div",{style:coin},"S"),h("div",{style:{flex:1}},h("b",{style:{fontSize:27}},r.coins+" "),h("span",{style:muted},"Coins"),h("div",{style:muted,marginTop:8}},"0/"+r.ads+" ads completed")),h("button",{style:disabled,disabled:true},"▶ "+r.ads+" Ads"))),
+  h("p",{style:{...muted,lineHeight:1.5}},"Rewarded ads are not connected yet. These buttons are disabled until an age-appropriate ad provider is configured by an authorised adult."),
+  h("div",{style:{...card,marginTop:26}},h("h2",{style:{fontSize:20,marginTop:0}},"Recent coin activity"),history.length?history.map(item=>h("div",{key:item.id,style:{display:"flex",justifyContent:"space-between",gap:8,padding:"10px 0",borderBottom:"1px solid #303030"}},h("span",null,item.note||item.entry_type.replaceAll("_"," ")),h("b",{style:{color:item.amount<0?"#ff8a8a":"#82e6a6"}},(item.amount>0?"+":"")+item.amount),h("small",{style:muted},new Date(item.created_at).toLocaleDateString()))):h("p",{style:muted},"Your coin activity will appear here.")),
   msg?h("p",{className:"s-notice",role:"status"},msg):null,
-  h("button",{className:"s-wallet-refresh",disabled:busy,onClick:()=>load().catch(e=>setMsg(e.message))},walletText("Refresh wallet","वॉलेट रिफ्रेश करें","Wallet refresh karein"))
+  h("button",{className:"s-wallet-refresh",disabled:busy,onClick:()=>{setBusy(true);load().catch(e=>setMsg(e.message)).finally(()=>setBusy(false));}},"Refresh wallet")
  );
 }
 
