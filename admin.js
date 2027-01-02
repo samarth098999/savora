@@ -15,13 +15,6 @@ function Admin(){
   const [busy,setBusy]=useState(false);
   const [msg,setMsg]=useState('');
   const [loading,setLoading]=useState(false);
-  const [mfaMode,setMfaMode]=useState('');
-  const [mfaFactor,setMfaFactor]=useState('');
-  const [mfaChallenge,setMfaChallenge]=useState('');
-  const [mfaCode,setMfaCode]=useState('');
-  const [mfaQr,setMfaQr]=useState('');
-  const [mfaSecret,setMfaSecret]=useState('');
-  const [mfaBusy,setMfaBusy]=useState(false);
 
   const loadStats=async()=>{
     const {data,error}=await sb.rpc('savora_admin_dashboard_stats');
@@ -55,55 +48,6 @@ function Admin(){
     finally{setLoading(false);}
   };
 
-  const prepareMfa=async()=>{
-    const {data,error}=await sb.auth.mfa.listFactors();
-    if(error)throw error;
-    const factors=data?.totp||[];
-    const factor=factors.find(x=>x.status==='verified');
-    if(factor){
-      const challenge=await sb.auth.mfa.challenge({factorId:factor.id});
-      if(challenge.error)throw challenge.error;
-      setMfaFactor(factor.id);setMfaChallenge(challenge.data.id);setMfaMode('verify');
-      setMfaQr('');setMfaSecret('');
-      setMsg('Enter the current code from your authenticator app to continue.');
-      return;
-    }
-    // A previous interrupted setup can leave an unverified TOTP factor behind.
-    // Remove only stale, unverified factors; never remove a verified authenticator.
-    for(const stale of factors.filter(x=>x.status==='unverified')){
-      const removed=await sb.auth.mfa.unenroll({factorId:stale.id});
-      if(removed.error)throw removed.error;
-    }
-    const enrolled=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'SAVORA Admin'});
-    if(enrolled.error)throw enrolled.error;
-    setMfaFactor(enrolled.data.id);
-    setMfaChallenge('');
-    setMfaQr(enrolled.data.totp?.qr_code||'');
-    setMfaSecret(enrolled.data.totp?.secret||'');
-    setMfaMode('enroll');
-    setMsg('Scan this QR code with an authenticator app, then enter its 6-digit code.');
-  };
-  const verifyMfa=async()=>{
-    const code=mfaCode.replace(/\s/g,'');
-    if(!/^\d{6}$/.test(code)){setMsg('Enter the 6-digit authenticator code.');return;}
-    setMfaBusy(true);setMsg('');
-    try{
-      let challengeId=mfaChallenge;
-      if(!challengeId){
-        const challenge=await sb.auth.mfa.challenge({factorId:mfaFactor});
-        if(challenge.error)throw challenge.error;
-        challengeId=challenge.data.id;
-      }
-      const verified=await sb.auth.mfa.verify({factorId:mfaFactor,challengeId,code});
-      if(verified.error)throw verified.error;
-      const assurance=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-      if(assurance.error)throw assurance.error;
-      if(assurance.data?.currentLevel!=='aal2')throw new Error('Multi-factor verification was not completed. Please try again.');
-      setMfaCode('');setMfaMode('');setAccess('allowed');setMsg('Administrator identity verified with multi-factor authentication.');
-    }catch(e){setMsg(e.message||'Could not verify the authenticator code.');}
-    finally{setMfaBusy(false);}
-  };
-
   useEffect(()=>{
     let active=true;
     (async()=>{
@@ -115,10 +59,7 @@ function Admin(){
         const {data:admin,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
         if(error)throw error;
         if(!admin){if(active){setAccess('denied');setMsg('This account does not have administrator access.');}return;}
-        const assurance=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-        if(assurance.error)throw assurance.error;
-        if(assurance.data?.currentLevel==='aal2'){if(active)setAccess('allowed');return;}
-        if(active){setAccess('mfa');await prepareMfa();}
+        if(active)setAccess('allowed');
       }catch(e){if(active){setAccess('error');setMsg(e.message||'Could not verify administrator access.');}}
     })();
     return ()=>{active=false;};
@@ -149,16 +90,6 @@ function Admin(){
   };
 
   if(access==='checking')return h('section',{className:'s-admin-page'},h('p',{className:'pad'},'Verifying administrator access…'));
-  if(access==='mfa')return h('section',{className:'s-admin-page'},h('div',{className:'sav-admin-panel',style:{maxWidth:520,margin:'48px auto',padding:28}},
-    h('p',{className:'s-eyebrow'},'SECURE ADMIN ACCESS'),h('h2',null,'Verify your identity'),
-    h('p',{className:'pad',role:'status'},msg),
-    mfaQr?h('div',{style:{background:'#fff',padding:12,borderRadius:12,display:'inline-block',margin:'12px 0'}},h('img',{src:mfaQr,alt:'Authenticator setup QR code',style:{width:220,height:220,maxWidth:'100%'}})):null,
-    mfaSecret?h('p',null,'If you cannot scan the QR code, enter this setup key manually: ',h('code',null,mfaSecret)):null,
-    h('p',null,'Use an authenticator app to generate a one-time 6-digit code. Admin access is blocked until verification succeeds.'),
-    h('input',{value:mfaCode,onChange:e=>setMfaCode(e.target.value.replace(/[^0-9]/g,'').slice(0,6)),inputMode:'numeric',autoComplete:'one-time-code',placeholder:'6-digit code','aria-label':'Authenticator code',maxLength:6,style:{width:'100%',padding:14,margin:'10px 0',fontSize:20,letterSpacing:5}}),
-    h('button',{className:'btn',disabled:mfaBusy||mfaCode.length!==6,onClick:verifyMfa},mfaBusy?'Verifying…':'Verify and continue'),
-    h('p',{className:'pad'},'Do not share this code with anyone. SAVORA support will never ask for it.')
-  ));
   if(access!=='allowed')return h('section',{className:'s-admin-page'},h('h2',null,'SAVORA Admin'),h('p',{className:'pad',role:'status'},msg||'Administrator access required.'));
 
   const nav=[['overview','Overview'],['stories','Story management'],['reports','Content reports'],['users','Users'],['wallet','Coins & payments']];
