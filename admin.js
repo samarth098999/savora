@@ -58,17 +58,26 @@ function Admin(){
   const prepareMfa=async()=>{
     const {data,error}=await sb.auth.mfa.listFactors();
     if(error)throw error;
-    const factor=(data?.totp||[]).find(x=>x.status==='verified');
+    const factors=data?.totp||[];
+    const factor=factors.find(x=>x.status==='verified');
     if(factor){
       const challenge=await sb.auth.mfa.challenge({factorId:factor.id});
       if(challenge.error)throw challenge.error;
       setMfaFactor(factor.id);setMfaChallenge(challenge.data.id);setMfaMode('verify');
+      setMfaQr('');setMfaSecret('');
       setMsg('Enter the current code from your authenticator app to continue.');
       return;
+    }
+    // A previous interrupted setup can leave an unverified TOTP factor behind.
+    // Remove only stale, unverified factors; never remove a verified authenticator.
+    for(const stale of factors.filter(x=>x.status==='unverified')){
+      const removed=await sb.auth.mfa.unenroll({factorId:stale.id});
+      if(removed.error)throw removed.error;
     }
     const enrolled=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'SAVORA Admin'});
     if(enrolled.error)throw enrolled.error;
     setMfaFactor(enrolled.data.id);
+    setMfaChallenge('');
     setMfaQr(enrolled.data.totp?.qr_code||'');
     setMfaSecret(enrolled.data.totp?.secret||'');
     setMfaMode('enroll');
